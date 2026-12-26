@@ -267,6 +267,12 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .hero h1{font-size:clamp(26px,8.2vw,36px);line-height:1.15;margin:0}.ring{width:122px;height:122px}
 .ban h2{font-size:14px;white-space:nowrap}.ban .bars{gap:10px}
 .refs b{font-size:18px;white-space:nowrap}
+/* alimentos parejos: el nombre nunca se sale del botón */
+#cProt .foods .fd{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;padding:6px;font-size:13.5px;line-height:1.25;min-height:56px}#cProt .foods .fd span{white-space:nowrap}
+/* cumplimiento del día */
+.ban{background:linear-gradient(135deg,#33194f,#1e1b24 75%);border:1px solid #5c2f8f}.ban .big{color:var(--ye)}.ban .bar b{color:var(--ink)}.ban .bar>div{background:rgba(255,255,255,.12)}.ban .bar i{background:var(--c)}
+/* reporte: lo más importante del domingo */
+#pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
 {
@@ -294,7 +300,7 @@ const CFG={
   palmas:5,                        // meta mientras no anote su peso
   pasos:8000,
   minutos:60,
-  comidas:[["Pechuga de pollo (palma)",1,25],["Trutro de pollo (palma)",1,25],["Carne molida (palma)",1,25],["Carne de vacuno (palma)",1,25],["Lata de atún",1,25],["Choritos (palma)",0.75,18.75],["1 huevo",0.25,6.25],["Leche proteica Surlat (vaso)",0.5,12.5],["Yogur proteico Soprole",0.5,12.5],["Legumbres (1 plato)",0.5,12.5],["Batido de proteína (1 scoop)",1,25],["Frutos secos (puñado)",0.25,6.25],["Queso de cabra (trozo)",0.25,6.25],["Cerdo (palma)",1,25],["Hamburguesa casera",0.75,18.75],["Pescado (palma)",1,25],["2 láminas de queso mantecoso",0.25,6.25],["Queso fresco (trozo)",0.25,6.25],["1 vienesa",0.25,6.25],["Semillas (3 cdas)",0.25,6.25],["Avena (½ taza)",0.25,6.25]],
+  comidas:[["Pechuga de pollo (palma)",1,25],["Trutro de pollo (palma)",1,25],["Carne molida (palma)",1,25],["Carne de vacuno (palma)",1,25],["Lata de atún",1,25],["Choritos (palma)",0.75,18.75],["1 huevo",0.25,6.25],["Leche proteica (vaso)",0.5,12.5],["Yogur proteico",0.5,12.5],["Legumbres (1 plato)",0.5,12.5],["Batido proteína (1 scoop)",1,25],["Frutos secos (puñado)",0.25,6.25],["Queso de cabra (trozo)",0.25,6.25],["Cerdo (palma)",1,25],["Hamburguesa",0.75,18.75],["Pescado (palma)",1,25],["Queso (2 láminas)",0.25,6.25],["Queso fresco (trozo)",0.25,6.25],["1 vienesa",0.25,6.25],["Semillas (3 cdas)",0.25,6.25],["Avena (½ taza)",0.25,6.25]],
   whatsapp:"",
   correo:"",
   pdfs:{},
@@ -493,7 +499,7 @@ function onlineCardClick(e){const s=S.sel,q=v=>e.target.closest(v);let b;if(!pro
   if((b=q("[data-tg]"))&&peek(s).t[b.dataset.tg]){const u=b.dataset.tg;OPENB[s+u]=!OPENB[s+u];pinta(s,u)}
   return true}
 const banHtml=(p,fut)=>`<div class="bt"><h2>${fut?"Este día aún no llega":(S.sel===TODAY?"Tu porcentaje de cumplimiento hoy fue":"Tu porcentaje de cumplimiento fue")}</h2><div class="big">${P(p.tot)}</div></div>
-   <div class="bars">${AREAS.map(a=>`<div class="bar"><span>${a[1]}</span><div><i style="width:${Math.round((p[a[0]]||0)*100)}%"></i></div><b>${P(p[a[0]])}</b></div>`).join("")}</div>`;
+   <div class="bars">${AREAS.map(a=>`<div class="bar"><span>${a[1]}</span><div><i style="width:${Math.round((p[a[0]]||0)*100)}%;--c:${a[0]==="tr"?"var(--vi2)":a[2]}"></i></div><b>${P(p[a[0]])}</b></div>`).join("")}</div>`;
 function renderBan(){$("ban").innerHTML=banHtml(pct(S.sel))}
 function onlinePdf(doc,w,yy,C,col,M,W){let y=yy;
   diasG(w).filter(s=>s<=dateOf(w,6)&&s<=TODAY).forEach(s=>{const x=peek(s),pw=progW(w);if(!pw)return;activas(x).forEach(k=>{const q=pw.sesiones[k];if(!q)return;if(y>262){doc.addPage();y=20}y+=7;
@@ -677,7 +683,7 @@ const WEB=/\.github\.io$|^localhost$/.test(location.hostname); // app web propia
 const asunto=w=>`${VER?"PRUEBA · ":""}Reporte ${CFG.apodo} · ${(progW(w)||{}).titulo||"semana "+nSem(w)} · ${corto(w)}`;
 function renderRep(w){
   const mail=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CFG.correo)}&su=${encodeURIComponent(asunto(w))}&body=${encodeURIComponent("Hola coach, te mando mi reporte de la semana "+corto(w)+". Va adjunto el PDF 👊")}`;
-  $("pRep").innerHTML=`<div class="ch"><h3>Tu reporte semanal<small>${corto(w).replace("del","Del")}. Mándalo el domingo ${dlong(dateOf(w,6))}.</small></h3></div>
+  $("pRep").innerHTML=`<div class="ch"><h3><span class="ok1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>Tu reporte semanal<small>${corto(w).replace("del","Del")}. ${(S.env||{})[w]?"Enviado a tu coach el "+dlong(S.env[w]):"Mándalo el domingo "+dlong(dateOf(w,6))}.</small></h3></div>
    <button class="btn y" id="gen">Generar mi reporte</button>
    <a class="btn wa" id="mail" href="${mail}" target="_blank" rel="noopener" hidden>Abrir el correo</a>
    <p class="hint" id="genm"></p>`;
@@ -730,6 +736,7 @@ async function repWeb(w){const g=$("gen"),m=$("genm");g.disabled=true;g.textCont
     try{const b64=await new Promise((si,no)=>{const f=new FileReader();f.onload=()=>si(f.result.split(",")[1]);f.onerror=no;f.readAsDataURL(file)});
       const res=await fetch(CFG.envio,{method:"POST",signal:ct.signal,body:JSON.stringify({id:CFG.id,asunto:asunto(w),texto:txtRep(w),archivo:fn,pdf:b64})});
       ok=(await res.json()).ok===true}catch(e){}
+    if(ok){S.env=S.env||{};S.env[w]=TODAY;saveUi();const q=$("pRep").querySelector("h3 small");if(q)q.textContent=`${corto(w).replace("del","Del")}. Enviado a tu coach el ${dlong(TODAY)}.`}
     clearTimeout(tm);g.disabled=false;
     g.textContent=ok?"Enviar de nuevo":"Intentar de nuevo";g.className=ok?"btn o":"btn y";
     g.insertAdjacentHTML("beforebegin",`<div id="repx"><p class="msg ${ok?"ok":""}">${ok?"Listo, tu reporte le llegó a tu coach ✓":"No se pudo confirmar el envío. Revisa tu internet e intenta de nuevo."}</p><button class="btn o" id="rdl">Descargar el PDF</button></div>`);

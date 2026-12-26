@@ -1,0 +1,516 @@
+{
+ "atleta": "Nati",
+ "semanas": {
+  "2026-12-28": {
+   "titulo": "Mes 2 · Semana 4",
+   "pdf": "naty-mes2-semana4.pdf",
+   "tip": "Semana 4 · La prueba. Tu mejor peso, y repites los desafíos de la semana 1 y el test de aguante. Al terminar, mira cuánto avanzaste.",
+   "sesiones": [
+    {
+     "nombre": "Día 1 · Pierna y empuje",
+     "bloques": [
+      {
+       "id": "cal",
+       "tipo": "lista",
+       "titulo": "Calentamiento",
+       "nota": "2 rondas, con calma",
+       "items": [
+        [
+         "10",
+         "Sentadillas sin peso"
+        ],
+        [
+         "10",
+         "Good morning, manos en la cintura"
+        ],
+        [
+         "10",
+         "Círculos de brazos"
+        ],
+        [
+         "20 s",
+         "Plancha"
+        ],
+        [
+         "5",
+         "Sentadilla goblet liviana"
+        ]
+       ]
+      },
+      {
+       "id": "fuerza",
+       "tipo": "fuerza",
+       "titulo": "Fuerza · Sentadilla goblet",
+       "ejercicio": "Sentadilla goblet",
+       "nota": "Kettlebell o mancuerna pegada al pecho.",
+       "series": [
+        [
+         "Series 1, 2 y 3",
+         "8 repeticiones con 7,5 kg"
+        ],
+        [
+         "Serie 4",
+         "6 repeticiones con 8 a 10 kg: tu mejor peso del mes"
+        ]
+       ],
+       "descanso": 90,
+       "ref": [
+        [
+         "Semana 1",
+         "5 kg"
+        ],
+        [
+         "Semana 2",
+         "6 kg"
+        ],
+        [
+         "Semana 3",
+         "7,5 kg"
+        ]
+       ]
+      },
+      {
+       "id": "ss",
+       "tipo": "lista",
+       "titulo": "Superserie · 3 rondas",
+       "nota": "Los dos seguidos, sin parar. Descansas 1 min y repites.",
+       "videos": true,
+       "items": [
+        [
+         "10 + 10",
+         "Sentadilla búlgara",
+         "Pie de atrás sobre una silla. Primero una pierna, después la otra",
+         "",
+         ""
+        ],
+        [
+         "12",
+         "Press Arnold con mancuernas",
+         "Giras las palmas mientras subes",
+         "",
+         ""
+        ]
+       ],
+       "descanso": 60
+      },
+      {
+       "id": "core",
+       "tipo": "lista",
+       "titulo": "Core · 3 rondas",
+       "nota": "Descansa 30 s entre rondas.",
+       "videos": true,
+       "items": [
+        [
+         "10 + 10",
+         "Plancha lateral subiendo la cadera",
+         "Primero un lado, después el otro"
+        ],
+        [
+         "12",
+         "Dead bug",
+         "De espalda: estiras brazo y pierna contraria, alternando"
+        ]
+       ],
+       "descanso": 30
+      },
+      {
+       "id": "des",
+       "tipo": "desafio",
+       "titulo": "Desafío · Tabata · 4 min",
+       "nota": "20 s a full y 10 s de descanso, 8 veces, alternando los dos. Tu número a superar: 59 sentadillas.",
+       "mide": "cuántas sentadillas haces en total. Son 4 rondas de sentadillas: ve sumándolas.",
+       "reloj": {
+        "type": "int",
+        "work": 20,
+        "rest": 10,
+        "rounds": 8,
+        "hint": "20 s a full, 10 s de descanso",
+        "cues": [
+         "Sentadillas sin peso",
+         "Jumping jacks"
+        ]
+       },
+       "items": [
+        [
+         "20 s",
+         "Sentadillas sin peso"
+        ],
+        [
+         "20 s",
+         "Jumping jacks"
+        ]
+       ],
+       "pregunta": "¿Cuántas sentadillas hiciste en total?",
+       "ejemplo": "Ej: 60",
+       "ref": [
+        [
+         "Semana 1",
+         "59",
+         "sin peso"
+        ],
+        [
+         "Semana 3",
+         "53",
+         "con peso"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "Día 2 · Cadera y espalda",
+     "bloques": [
+      {
+       "id": "cal",
+       "tipo": "lista",
+       "titulo": "Calentamiento",
+       "nota": "2 rondas, con calma",
+       "items": [
+        [
+         "10",
+         "Sentadillas sin peso"
+        ],
+        [
+         "10",
+         "Good morning, manos en la cintura"
+        ],
+        [
+         "10",
+         "Círculos de brazos"
+        ],
+        [
+         "20 s",
+         "Plancha"
+        ],
+        [
+         "5",
+         "Sentadilla goblet liviana"
+        ]
+       ]
+      },
+      {
+       "id": "fuerza",
+       "tipo": "fuerza",
+       "titulo": "Fuerza · Peso muerto rumano",
+       "ejercicio": "Peso muerto rumano",
+       "nota": "Con barra: 15 kg más 5 kg por lado.",
+       "series": [
+        [
+         "Series 1, 2 y 3",
+         "8 repeticiones con 25 kg"
+        ],
+        [
+         "Serie 4",
+         "6 repeticiones con 27,5 kg: tu mejor peso del mes"
+        ]
+       ],
+       "descanso": 90,
+       "ref": [
+        [
+         "Semana 1",
+         "15 kg"
+        ],
+        [
+         "Semana 2",
+         "18 kg"
+        ],
+        [
+         "Semana 3",
+         "25 kg"
+        ]
+       ]
+      },
+      {
+       "id": "ss",
+       "tipo": "lista",
+       "titulo": "Superserie · 3 rondas",
+       "nota": "Los dos seguidos, sin parar. Descansas 1 min y repites.",
+       "videos": true,
+       "items": [
+        [
+         "10 + 10",
+         "Peso muerto a una pierna con kettlebell",
+         "Si cuesta el equilibrio, apóyate en la pared",
+         "",
+         ""
+        ],
+        [
+         "8 + 8",
+         "Remo renegado",
+         "En plancha sobre las mancuernas, remas un brazo y después el otro",
+         "",
+         ""
+        ]
+       ],
+       "descanso": 60
+      },
+      {
+       "id": "core",
+       "tipo": "lista",
+       "titulo": "Gimnasia · 3 rondas",
+       "nota": "Los dos seguidos y descansas 45 s entre rondas.",
+       "videos": true,
+       "items": [
+        [
+         "12",
+         "Hollow rocks",
+         "En posición de banana te meces adelante y atrás"
+        ],
+        [
+         "8",
+         "Rodillas al pecho colgada de la barra"
+        ]
+       ],
+       "descanso": 45
+      },
+      {
+       "id": "des",
+       "tipo": "desafio",
+       "titulo": "Desafío · Intervalos 40/20 · 6 min",
+       "nota": "40 s de trabajo y 20 s de descanso, 2 vueltas. Tu número a superar: 17 burpees.",
+       "mide": "cuántos burpees haces en total. Cuéntalos en las 2 vueltas.",
+       "reloj": {
+        "type": "int",
+        "work": 40,
+        "rest": 20,
+        "rounds": 6,
+        "hint": "40 s trabajo, 20 s descanso",
+        "cues": [
+         "Swing con kettlebell",
+         "Burpees",
+         "Escaladores"
+        ]
+       },
+       "items": [
+        [
+         "40 s",
+         "Swing con kettlebell",
+         "",
+         "",
+         ""
+        ],
+        [
+         "40 s",
+         "Burpees"
+        ],
+        [
+         "40 s",
+         "Escaladores"
+        ]
+       ],
+       "pregunta": "¿Cuántos burpees hiciste en total?",
+       "ejemplo": "Ej: 20",
+       "ref": [
+        [
+         "Semana 1",
+         "17",
+         "40 s / 20 s"
+        ],
+        [
+         "Semana 3",
+         "22",
+         "45 s / 15 s"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "Día 3 · Cuerpo completo",
+     "bloques": [
+      {
+       "id": "cal",
+       "tipo": "lista",
+       "titulo": "Calentamiento",
+       "nota": "2 rondas, con calma",
+       "items": [
+        [
+         "10",
+         "Sentadillas sin peso"
+        ],
+        [
+         "10",
+         "Good morning, manos en la cintura"
+        ],
+        [
+         "10",
+         "Círculos de brazos"
+        ],
+        [
+         "20 s",
+         "Plancha"
+        ],
+        [
+         "5",
+         "Sentadilla goblet liviana"
+        ]
+       ]
+      },
+      {
+       "id": "fuerza",
+       "tipo": "fuerza",
+       "titulo": "Fuerza · Press de pecho en el suelo",
+       "ejercicio": "Press de pecho en el suelo",
+       "video": "press de pecho en el suelo con mancuernas",
+       "nota": "Con mancuernas, acostada en el suelo.",
+       "series": [
+        [
+         "Series 1, 2 y 3",
+         "8 repeticiones con 7,5 kg"
+        ],
+        [
+         "Serie 4",
+         "6 repeticiones con 7,5 kg, sin subir"
+        ]
+       ],
+       "descanso": 90,
+       "ref": [
+        [
+         "Semana 1",
+         "5 kg"
+        ],
+        [
+         "Semana 2",
+         "7,5 kg"
+        ],
+        [
+         "Semana 3",
+         "7,5 kg"
+        ]
+       ],
+       "objetivo": "Si te molesta el codo, baja el peso o para."
+      },
+      {
+       "id": "ss",
+       "tipo": "lista",
+       "titulo": "Superserie · 3 rondas",
+       "nota": "Los dos seguidos, sin parar. Descansas 1 min y repites.",
+       "videos": true,
+       "items": [
+        [
+         "18",
+         "Swing con kettlebell",
+         "",
+         "",
+         ""
+        ],
+        [
+         "10 + 10",
+         "Subida a cajón con mancuernas",
+         "Una mancuerna en cada mano. Primero una pierna, después la otra",
+         "",
+         ""
+        ]
+       ],
+       "descanso": 60
+      },
+      {
+       "id": "core",
+       "tipo": "lista",
+       "titulo": "Gimnasia · 3 rondas",
+       "nota": "Todas las flexiones que puedas, bien hechas. Si molesta el codo, para. Descansa 1 min entre rondas.",
+       "videos": true,
+       "items": [
+        [
+         "Máx",
+         "Flexiones (apoyada en algo alto si cuesta)"
+        ],
+        [
+         "12",
+         "Superman",
+         "Boca abajo, subes brazos y piernas y aguantas 2 s"
+        ]
+       ],
+       "descanso": 60,
+       "ref": [
+        [
+         "Antes",
+         "25"
+        ],
+        [
+         "Semana 3",
+         "30"
+        ]
+       ],
+       "pregunta": "¿Cuántas flexiones hiciste en tu mejor ronda?",
+       "ejemplo": "Ej: 30",
+       "etiqueta": "Flexiones, mejor ronda"
+      },
+      {
+       "id": "des",
+       "tipo": "desafio",
+       "titulo": "Desafío · Escalera · 7 min",
+       "nota": "1 thruster y 1 sit-up, después 2 y 2, 3 y 3… hasta que se acabe el tiempo. Tu número a superar: el 8.",
+       "mide": "hasta qué número de la escalera llegas.",
+       "reloj": {
+        "type": "down",
+        "min": 7,
+        "hint": "El reloj baja desde 07:00"
+       },
+       "items": [
+        [
+         "1→",
+         "Thruster con mancuernas",
+         "",
+         "",
+         ""
+        ],
+        [
+         "1→",
+         "Sit-ups"
+        ]
+       ],
+       "pregunta": "¿Hasta qué número llegaste?",
+       "ejemplo": "Ej: hasta el 9",
+       "ref": [
+        [
+         "Semana 1",
+         "8",
+         "7 min"
+        ],
+        [
+         "Semana 3",
+         "10",
+         "8 min"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "Reto · Test de aguante",
+     "bloques": [
+      {
+       "id": "t1",
+       "tipo": "pregunta",
+       "titulo": "Plancha con codos",
+       "pregunta": "¿Cuántos segundos aguantaste? (semana 2: 60 s)",
+       "numerico": true,
+       "ejemplo": "segundos",
+       "nota": "Codos bajo los hombros, cuerpo recto. Paras cuando se rompe la técnica. Descansa 2 min antes de la siguiente."
+      },
+      {
+       "id": "t2",
+       "tipo": "pregunta",
+       "titulo": "Sentadilla en la pared",
+       "pregunta": "¿Cuántos segundos aguantaste? (semana 2: 40 s)",
+       "numerico": true,
+       "ejemplo": "segundos",
+       "nota": "Espalda en la pared y rodillas en ángulo recto. Descansa 2 min antes de la siguiente."
+      },
+      {
+       "id": "t3",
+       "tipo": "pregunta",
+       "titulo": "Colgada de la barra",
+       "pregunta": "¿Cuántos segundos aguantaste? (semana 2: 25 s)",
+       "numerico": true,
+       "ejemplo": "segundos",
+       "nota": "Brazos estirados y hombros activos, sin balancearte."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "formato": "Items: [reps, ejercicio, detalle, búsqueda de video, peso]. El 5.º dato en \"\" muestra la casilla para anotar kilos (OBLIGATORIO en todo ejercicio con carga); si lleva texto, por ejemplo \"5 kg por mano\", además le indica con cuánto ir. Usar texto solo cuando ya haya kilos registrados por ella. Bloques 'fuerza': ref = [[\"Semana 1\",\"5 kg\"],...] y objetivo con líneas cortas separadas por salto de línea. Mantener idénticos los nombres de los ejercicios entre semanas. Textos cortos."
+}

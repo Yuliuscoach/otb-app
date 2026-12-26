@@ -291,7 +291,7 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .vale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.vale span{display:flex;justify-content:space-between;gap:6px;background:var(--card2);border-radius:10px;padding:7px 10px;font-size:13px}.vale b{color:var(--ye)}
 .dr{grid-template-columns:50px repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px}.dh{font-size:11px;padding:2px 5px;letter-spacing:-.02em}.df span:first-child{font-size:12px;letter-spacing:-.02em}
 @media(max-width:345px){.esr{grid-template-columns:minmax(0,1fr) 28px 56px 28px;gap:3px}.esk{font-size:12px!important;padding:6px 4px!important;gap:4px!important;letter-spacing:-.04em}.esc{font-size:11.5px!important}.ests .esk i{width:18px;height:18px}.mvr{grid-template-columns:minmax(0,1fr) 58px 104px;gap:5px}.mvr label{font-size:13px}.esc{font-size:13px!important}#pWeek{padding:12px 6px}.dt .dr{padding-left:3px;padding-right:3px;grid-template-columns:46px repeat(5,minmax(0,1fr));gap:1px;font-size:12px}.dt .dh span{letter-spacing:-.05em}.df span:first-child{font-size:11px;letter-spacing:-.05em}.vale span{padding:7px 6px;font-size:12px}}
-.ban .bt{flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap}.ban .big{font-size:28px}@media(max-width:380px){.ban h2{font-size:15px!important}.ban .big{font-size:24px}}@media(max-width:345px){.ban h2{font-size:13.5px!important}.ban .big{font-size:20px}}
+.ban .bt{flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap}.ban .big{font-size:28px}@media(max-width:380px){.ban h2{font-size:15px!important}.ban .big{font-size:24px}}@media(max-width:345px){.ban h2{font-size:12.5px!important}.ban .big{font-size:20px}}
 /* reporte: lo más importante del domingo */
 #pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -516,7 +516,7 @@ function onlineCardClick(e){const s=S.sel,q=v=>e.target.closest(v);let b;if(!pro
     const falta=d.t[u]&&faltan(d,k,progW(weekOf(s)).sesiones[k].bloques.find(o=>k+":"+o.id===u)).length;if(falta)OPENB[s+u]=true;save();pinta(s,u);const f=avance(s,k);if(falta)pide(s,k,u);else if(d.t[u])toast(f?"¡Sesión lista! Vas muy bien.":"Bien, sigue con la próxima parte.");return true}
   if((b=q("[data-tg]"))&&peek(s).t[b.dataset.tg]){const u=b.dataset.tg;OPENB[s+u]=!OPENB[s+u];pinta(s,u)}
   return true}
-const banHtml=(p,fut)=>`<div class="bt"><h2>${fut?"Este día aún no llega":(VER||S.sel===TODAY?"Tu cumplimiento de hoy es":"Tu cumplimiento de ese día es")}</h2><div class="big">${P(p.tot)}</div></div>
+const banHtml=(p,fut)=>`<div class="bt"><h2>${fut?"Este día aún no llega":(VER||S.sel===TODAY?"🎯 Tu cumplimiento de hoy es":"🎯 Tu cumplimiento del día es")}</h2><div class="big">${P(p.tot)}</div></div>
    <div class="bars">${AREAS.map(a=>`<div class="bar"><span>${a[1]}</span><div><i style="width:${Math.round((p[a[0]]||0)*100)}%;--c:${a[0]==="tr"?"var(--vi2)":a[2]}"></i></div><b>${P(p[a[0]])}</b></div>`).join("")}</div>`;
 function renderBan(){$("ban").innerHTML=banHtml(pct(S.sel))}
 function onlinePdf(doc,w,yy,C,col,M,W){let y=yy;
@@ -595,6 +595,7 @@ function renderTop(){
     return `<button class="dy ${fut?"fut":cls(p)}" data-s="${s}"${fut?" disabled":""} aria-pressed="${s===S.sel}" aria-label="${DOW[i]} ${dlabel(s)}"><small>${DOW[i]}</small><b>${parse(s).getDate()}</b></button>`}).join("");
 }
 /* ---- render: día ---- */
+const ICO={box:"🏃",fuerza:"🏋️",musc:"💪",gim:"🤸",acc:"🦾"};
 function renderDay(){
   const CARDS=["cAm","cTrain","cProt","cEst","cMov","cNota"];
   if(S.sel>FIN()){CARDS.forEach(id=>$(id).hidden=true);$("ban").innerHTML=`<div class="bt"><h2>🔒 Se habilita el ${dlabel(S.sel)}</h2></div><p class="hint" style="margin-top:6px;text-align:center">Lo que toca ese día lo ves cuando llegue.</p>`;$("cProt").hidden=false;$("cProt").innerHTML=`<p class="hint" style="margin:0;text-align:center">🔒 Tus alimentos se habilitan el ${dlabel(S.sel)}.</p>`;return}
@@ -606,7 +607,7 @@ function renderDay(){
   if(!L.length){$("cTrain").innerHTML=""}
   else{
     const done=L.filter(i=>x.t[i.id]).length;
-    $("cTrain").innerHTML=`<div class="ch"><h3>Entrenamiento del día</h3><span>${done}/${L.length}</span></div>`+L.map(i=>{
+    $("cTrain").innerHTML=`<div class="ch"><h3>🔥 Entrenamiento del día</h3><span>${done}/${L.length}</span></div>`+L.map(i=>{
       let ex="";
       if(i.main&&!CFG.rm[i.main])ex=`<p class="hint">Tus pesos aparecen aquí apenas el coach cargue tus RM.</p>`;
       else if(i.main){const st=sets(i.main,w),t=st.find(z=>z.top);
@@ -617,7 +618,7 @@ function renderDay(){
       if(i.acc)ex=`<div class="sets">${i.acc.map(a=>`<div class="set" style="grid-template-columns:minmax(0,1fr) auto"><span style="color:var(--ink)">${esc(a[0])}<br><b style="font-weight:600">${esc(a[1])}</b></span><a href="${vurl(a[0])}" target="_blank" rel="noopener" style="align-self:center">▶ Video</a></div>`).join("")}</div>${restBtn(60,"Descanso")}`;
       const cm=i.id==="box"?["cw","¿Cómo estuvo el entrenamiento?","Escribe aquí"]:i.lastF?["cf","¿Cómo se sintió la fuerza?","Escribe aquí"]:null;
       if(cm)ex+=`<div class="f"><label for="${cm[0]}">${cm[1]}</label><textarea id="${cm[0]}" data-c="${cm[0]}" placeholder="${cm[2]}"></textarea></div>`;
-      return `<div class="it"><div><b>${esc(i.n)}</b><small>${esc(i.d)}</small>${i.v?`<a href="${vurl(i.n)}" target="_blank" rel="noopener">▶ Ver video</a>`:""}${ex}</div><button class="tick" data-t="${i.id}" aria-pressed="${!!x.t[i.id]}" aria-label="Marcar ${esc(i.n)}">${chk}</button></div>`}).join("");
+      return `<div class="it"><div><b>${ICO[i.main?"fuerza":i.id]||"💪"} ${esc(i.n)}</b><small>${esc(i.d)}</small>${i.v?`<a href="${vurl(i.n)}" target="_blank" rel="noopener">▶ Ver video</a>`:""}${ex}</div><button class="tick" data-t="${i.id}" aria-pressed="${!!x.t[i.id]}" aria-label="Marcar ${esc(i.n)}">${chk}</button></div>`}).join("");
     $("cTrain").querySelectorAll(".rp").forEach(r=>{const k=r.dataset.rk,l=r.dataset.l;r.value=x[k]||"";const e1=()=>{};
       r.oninput=()=>{D(s)[k]=r.value.replace(/\D/g,"").slice(0,3);save();e1()}});
   }
@@ -629,7 +630,7 @@ function renderDay(){
 }
 function renderAm(){
   const s=S.sel,x=peek(s),a=x.am||{};
-  $("cAm").innerHTML=`<h3 style="margin:0;font-size:17px;color:var(--ye)">Al despertar</h3>
+  $("cAm").innerHTML=`<h3 style="margin:0;font-size:17px;color:var(--ye)">⏰ Al despertar</h3>
    <div class="amr"><div><label for="am_peso">Peso (kg)</label><input id="am_peso" inputmode="decimal" placeholder="64,5" autocomplete="off"></div><div><label for="am_sueno">Sueño (h)</label><input id="am_sueno" inputmode="decimal" placeholder="7" autocomplete="off"></div><div><label for="am_energia">Energía (1-5)</label><input id="am_energia" inputmode="numeric" placeholder="4" autocomplete="off"></div></div>
    <textarea id="am_nota" class="tsm" rows="1" aria-label="Algo importante al despertar" placeholder="Algo importante"></textarea>`;
   const K3=["peso","sueno","energia","nota"],val=k=>$("am_"+k).value.trim();
@@ -685,7 +686,7 @@ function renderMov(){
   $("cMov").className="card clave";
   $("cMov").innerHTML=`<h3><label for="pasos">👟 Pasos</label></h3><p class="meta">Meta: <b>${metaP(s).toLocaleString("es-CL")} pasos</b></p>
    <input id="pasos" class="mvp" inputmode="numeric" placeholder="0" autocomplete="off">
-   <p class="meta mvn">El WOD también suma</p>
+   <p class="meta mvn">Lo del WOD y lo que hagas por tu cuenta, súmalo acá</p>
    ${EXTRA.map(q=>`<div class="mvr"><label for="${q[0]}">${q[1]}<small id="mv_${q[0]}"></small></label><input id="${q[0]}" inputmode="numeric" placeholder="0" autocomplete="off"><div class="mvu">${[["m","metros"],["min","min"]].map(u=>`<button data-mu="${q[0]}" data-uv="${u[0]}" aria-label="${q[1]}: en ${u[0]==="m"?"metros":"minutos"}">${u[1]}</button>`).join("")}</div></div>`).join("")}<p class="msg" id="mvh"></p>`;
   const upd=()=>{const y=peek(s),q=pct(s),e=$("mvh"),fp=Math.max(0,metaP(s)-q.eq);
     EXTRA.forEach(k=>{const n=pasE(y,k);$("mv_"+k[0]).textContent=n?`+ ${n.toLocaleString("es-CL")} pasos`:""});
@@ -724,7 +725,7 @@ function renderProg(){
   const cero=!A.some(a=>wp[a[0]]>0);
   const pos=cero?"Tu semana recién parte: marca lo que vayas haciendo cada día.":good.length?good.map(a=>`Cumpliste con ${a[1].toLowerCase()} (${pc(wp[a[0]])}).`).join(" "):(A.length?`Lo que mejor te fue: ${A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][1].toLowerCase()} (${pc(wp[A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][0]])}).`:"");
   const neg=cero?"Aún no hay nada anotado.":bad.length?bad.map(a=>`${a[1]} (${pc(wp[a[0]])}): ${a[4]}`).join(" "):"Mantén este ritmo la próxima semana.";
-  $("pWeek").innerHTML=`<div class="ch"><h3>Tu cumplimiento de la semana<small>${dd.length} de ${D7.filter(d=>d.s>=DESDE).length} días contados</small></h3></div><div class="big" style="margin-top:6px">${pc(wp.tot)}</div>
+  $("pWeek").innerHTML=`<div class="ch"><h3>🎯 Tu cumplimiento de la semana<small>${dd.length} de ${D7.filter(d=>d.s>=DESDE).length} días contados</small></h3></div><div class="big" style="margin-top:6px">${pc(wp.tot)}</div>
    ${A.map(a=>`<div class="ar"><div class="bar"><span>${a[1]}</span><div style="background:var(--line)"><i style="width:${Math.round(wp[a[0]]*100)}%;background:${a[2]}"></i></div><b>${pc(wp[a[0]])}</b></div><p class="hint" style="margin:4px 0 0">${esc(a[3].replace(/ de 1 días/g," de 1 día").replace(/ de 1 sesiones/g," de 1 sesión"))}</p></div>`).join("")}
    <h5 class="stl" style="margin-top:16px">Día a día</h5>
    <div class="dt"><div class="dr dh"><span>Día</span><span>Entreno</span><span>Comida</span><span>Pasos</span><span>Estirar</span><span>Total</span></div>

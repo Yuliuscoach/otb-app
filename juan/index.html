@@ -269,6 +269,11 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .refs b{font-size:18px;white-space:nowrap}
 /* alimentos parejos: el nombre nunca se sale del botón */
 #cProt .foods .fd{white-space:normal;overflow-wrap:anywhere;text-wrap:balance;padding:6px;font-size:13.5px;line-height:1.25;min-height:56px}#cProt .foods .fd span{white-space:nowrap}
+@media(max-width:345px){.dh span{font-size:11px;letter-spacing:-.02em}.dt .dr{padding-left:4px;padding-right:4px}#cTrain .ch h3{font-size:19px}}
+/* cada parte del entreno: marca arriba a la derecha y contenido a todo el ancho */
+#cTrain .it{position:relative;display:block}#cTrain .it>div>b:first-child{display:flex;align-items:center;min-height:44px;padding-right:56px}#cTrain .it>div>b:first-child:has(+small:not(:empty)){min-height:0}#cTrain .it>div>small:empty{display:none}
+#cTrain .it>.tick{position:absolute;right:0;top:12px;margin:0}#cTrain .wu{grid-template-columns:repeat(3,minmax(0,1fr))}#cTrain .wu span{text-align:center;padding-left:4px;padding-right:4px;white-space:nowrap}
+#v-prog>h1,#v-prog>.sub{text-align:center}
 /* cumplimiento del día */
 .ban{background:linear-gradient(135deg,#33194f,#1e1b24 75%);border:1px solid #5c2f8f}.ban .big{color:var(--ye)}.ban .bar b{color:var(--ink)}.ban .bar>div{background:rgba(255,255,255,.12)}.ban .bar i{background:var(--c)}
 /* reporte: lo más importante del domingo */
@@ -299,7 +304,7 @@ const CFG={
   palmas:8,                        // meta mientras no anote su peso
   pasos:8000,
   minutos:60,
-  comidas:[["1 huevo",0.25,6.25],["Vaso de leche",0.25,6.25],["Leche proteica (vaso)",0.5,12.5],["Not Milk Protein (vaso)",0.25,6.25],["Yogur proteico",0.5,12.5],["Queso (2 láminas)",0.25,6.25],["Lentejas (1 plato)",0.5,12.5],["Soya texturizada (½ taza)",0.5,12.5],["Seitán (palma)",1,25],["Batido vegetal (1 scoop)",0.75,18.75],["Barra Munchy",0.5,12.5],["Hamb. de lentejas",0.25,6.25],["Milanesa lentejas",0.25,6.25],["Tutitos veggie (porción)",0.5,12.5],["Nuggets veggie (porción)",0.5,12.5],["Filetitos veggie (porción)",0.5,12.5],["Unflakes (porción)",0.25,6.25],["Porotos (1 plato)",0.5,12.5],["Tofu (palma)",0.5,12.5],["Edamame (1 taza)",0.75,18.75],["Mechada veggie (porción)",0.5,12.5],["Not Hotdog (2)",0.5,12.5],["Queso rallado (3 cdas)",0.25,6.25]],
+  comidas:[["1 huevo",0.25,6.25],["Vaso de leche",0.25,6.25],["Leche proteica (vaso)",0.5,12.5],["Not Milk Protein (vaso)",0.25,6.25],["Yogur proteico",0.5,12.5],["Queso (2 láminas)",0.25,6.25],["Lentejas (1 plato)",0.5,12.5],["Soya texturizada (½ taza)",0.5,12.5],["Seitán (palma)",1,25],["Batido vegetal (1 scoop)",0.75,18.75],["Barra Munchy",0.5,12.5],["Hamb. de lentejas",0.25,6.25],["Milanesa lentejas",0.25,6.25],["Tutitos veggie (porción)",0.5,12.5],["Nuggets veggie (porción)",0.5,12.5],["Filetitos veggie (porción)",0.5,12.5],["Unflakes (porción)",0.25,6.25],["Porotos (1 plato)",0.5,12.5],["Tofu (palma)",0.5,12.5],["Edamame (1 taza)",0.75,18.75],["Mechada veggie (porción)",0.5,12.5],["Not Hotdog (2 unidades)",0.5,12.5],["Queso rallado (3 cdas)",0.25,6.25]],
   whatsapp:"",
   correo:"",
   pdfs:{},
@@ -308,7 +313,7 @@ const CFG={
 };
 /* ======================================================================================= */
 
-const TOPE={5:["5+","Tope: 10 repeticiones","Todas las que puedas de corrido. Para apenas la barra se ponga lenta."],3:["3+","Tope: 8 repeticiones","Todas las que puedas de corrido. Para apenas la barra se ponga lenta."],1:["1+","Tope: 6 repeticiones","En cluster: 1 repetición cada 30 s. Levantas una, dejas la barra y descansas lo que queda del medio minuto."]};
+const TOPE={5:["5+","Tope: 10 repeticiones","Todas las que puedas de corrido. Detente apenas la barra se ponga lenta."],3:["3+","Tope: 8 repeticiones","Todas las que puedas de corrido. Detente apenas la barra se ponga lenta."],1:["1+","Tope: 6 repeticiones","En cluster: 1 repetición cada 30 s. Levantas una, dejas la barra y descansas lo que queda del medio minuto."]};
 const LIFT={sentadilla:["Sentadilla",10],muerto:["Peso muerto",10],banca:["Press de banca",5],hombro:["Press de hombro",5]};
 const W531=[[[.65,5],[.75,5],[.85,5,1]],[[.70,3],[.80,3],[.90,3,1]],[[.75,5],[.85,3],[.95,1,1]],[[.40,5],[.50,5],[.60,5]]];
 const WNAME=["Semana de 5","Semana de 3","Semana 5/3/1","Descarga"];
@@ -572,7 +577,7 @@ function renderTop(){
 /* ---- render: día ---- */
 function renderDay(){
   const CARDS=["cAm","cTrain","cProt","cMov","cNota"];
-  if(S.sel>TODAY){CARDS.forEach(id=>$(id).hidden=true);$("ban").innerHTML=`<div class="bt"><h2>🔒 Se habilita el ${dlabel(S.sel)}</h2></div><p class="hint" style="margin-top:6px">Lo que toca ese día lo ves cuando llegue.</p>`;return}
+  if(S.sel>TODAY){CARDS.forEach(id=>$(id).hidden=true);$("ban").innerHTML=`<div class="bt"><h2>🔒 Se habilita el ${dlabel(S.sel)}</h2></div><p class="hint" style="margin-top:6px;text-align:center">Lo que toca ese día lo ves cuando llegue.</p>`;$("cProt").hidden=false;$("cProt").innerHTML=`<p class="hint" style="margin:0;text-align:center">🔒 Tus alimentos se habilitan el ${dlabel(S.sel)}.</p>`;return}
   CARDS.forEach(id=>$(id).hidden=false);
   const s=S.sel,p=pct(s),pl=CFG.dias[dowOf(s)],x=peek(s),w=weekOf(s),fut=s>TODAY;
   $("ban").innerHTML=banHtml(p,fut);
@@ -605,7 +610,7 @@ function renderDay(){
 function renderAm(){
   const s=S.sel,x=peek(s),a=x.am||{};
   $("cAm").innerHTML=`<h3 style="margin:0;font-size:17px;color:var(--ye)">Al despertar</h3>
-   <div class="amr"><div><label for="am_peso">Peso kg</label><input id="am_peso" inputmode="decimal" placeholder="64,5" autocomplete="off"></div><div><label for="am_sueno">Sueño hrs</label><input id="am_sueno" inputmode="decimal" placeholder="7" autocomplete="off"></div><div><label for="am_energia">Energía 1-5</label><input id="am_energia" inputmode="numeric" placeholder="4" autocomplete="off"></div></div>
+   <div class="amr"><div><label for="am_peso">Peso (kg)</label><input id="am_peso" inputmode="decimal" placeholder="64,5" autocomplete="off"></div><div><label for="am_sueno">Sueño (h)</label><input id="am_sueno" inputmode="decimal" placeholder="7" autocomplete="off"></div><div><label for="am_energia">Energía (1-5)</label><input id="am_energia" inputmode="numeric" placeholder="4" autocomplete="off"></div></div>
    <textarea id="am_nota" class="tsm" rows="1" aria-label="Algo importante al despertar" placeholder="Algo importante"></textarea>`;
   const K3=["peso","sueno","energia","nota"],val=k=>$("am_"+k).value.trim();
   K3.forEach(k=>{const v=a[k];$("am_"+k).value=v!=null?String(v):""});
@@ -617,10 +622,10 @@ function renderProtCard(){
   const s=S.sel,x=peek(s),g=Math.round(ptotG(x)),M=metaG(s),pz=pesoDe(s),n=g/PG,np=Math.max(1,Math.ceil(M/PG-.1));
   $("cProt").innerHTML=`<div class="ch"><h3>Proteína · ${g} de ${M} g</h3><span>${P(Math.min(1,g/M))}</span></div>
    <p class="hint" style="margin-top:2px">≈ ${frac(q4(n))} de ${frac(q4(M/PG))} palmas${pz?` · ${String(pz).replace(".",",")} kg × ${CFG.gxkg||2} g`:""}</p>
-   <div class="palms" style="--n:${Math.min(np,5)}">${Array.from({length:np},(_,i)=>{const f=Math.round(Math.min(1,Math.max(0,n-i))*4)/4;return `<div class="pa ${f>=1?"on":f>0?"part":""}" style="--f:${f*100}%">${palm}</div>`}).join("")}</div>
+   <div class="palms" style="--n:${np<=6?np:np<=8?4:5}">${Array.from({length:np},(_,i)=>{const f=Math.round(Math.min(1,Math.max(0,n-i))*4)/4;return `<div class="pa ${f>=1?"on":f>0?"part":""}" style="--f:${f*100}%">${palm}</div>`}).join("")}</div>
    <div class="foods">${CFG.comidas.map((c,i)=>`<button class="fd" data-fd="${i}">${esc(c[0].replace(/ \(.*\)/,""))}<span>${esc(porc(c))} · ${Math.round(gOf(c))}&nbsp;g</span></button>`).join("")}</div>
    <button class="fd" id="otro" style="width:100%;margin-top:8px;text-align:center">＋ Otro alimento</button>
-   <div id="otroF" hidden style="margin-top:8px"><input id="otroN" placeholder="¿Qué comiste? Ej: pato, salmón, tofu" maxlength="60" autocomplete="off"><div class="feel" style="margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))">${[[.25,"+¼"],[.5,"+½"],[.75,"+¾"],[1,"+1"]].map(o=>`<button data-ov="${o[0]}">${o[1]} palma</button>`).join("")}</div></div>
+   <div id="otroF" hidden style="margin-top:8px"><input id="otroN" aria-label="Qué comiste" placeholder="¿Qué comiste? Ej: pato, salmón, tofu" maxlength="60" autocomplete="off"><div class="feel" style="margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))">${[[.25,"+¼"],[.5,"+½"],[.75,"+¾"],[1,"+1"]].map(o=>`<button data-ov="${o[0]}">${o[1]} palma</button>`).join("")}</div></div>
    <div>${(x.f||[]).map((i,j)=>CFG.comidas[i]?`<div class="fl"><span>${esc(CFG.comidas[i][0])} <b style="color:var(--ye)">${Math.round(gOf(CFG.comidas[i]))}&nbsp;g</b></span><button data-rm="${j}" aria-label="Quitar">✕</button></div>`:"").join("")}${(x.fx||[]).map((o,j)=>`<div class="fl"><span>${esc(o.n)} <b style="color:var(--ye)">${Math.round(o.g!=null?o.g:o.v*PG)}&nbsp;g</b></span><button data-rx="${j}" aria-label="Quitar">✕</button></div>`).join("")}</div>`;
 }
 function renderMov(){
@@ -643,7 +648,7 @@ function renderProg(){
   const w=weekOf(S.sel),wp=wpct(w);
   $("psub").textContent=rango(w);
   $("pHist").hidden=true;$("pLift").hidden=true;
-  if(!wp){$("pWeek").innerHTML=`<p class="rest">Tu semana aún no empieza. El lunes parte todo.</p>`;renderRep(w);return}
+  if(!wp){$("pWeek").innerHTML=`<p class="rest" style="text-align:center">Tu semana aún no empieza. El lunes parte todo.</p>`;renderRep(w);return}
   const D7=diasW(w).map(s=>{const i=dowOf(s)-1,past=s<=TODAY&&s>=DESDE,p=past?pct(s):null,x=peek(s);return {i,s,past,p,x,L:items(s)}});
   const dd=D7.filter(d=>d.past);
   const pc=v=>v==null?"–":Math.round(v*100)+"%";
@@ -661,10 +666,11 @@ function renderProg(){
   const cmv=`Cumpliste tu meta de pasos ${mOk} de ${dd.length} días.`+(mOk<dd.length&&lm?` El día más bajo fue ${nom(lm)} (${Math.round(lm.p.eq).toLocaleString("es-CL")} pasos).`:"");
   const A=[["tr","Entrenamiento","#8A00F0",ctr,"completa todas las partes de cada día de entreno."],["pr","Alimentación","#FFD900",cpr,lp?`suma una palma en tu comida más floja; el día más bajo fue ${nom(lp)}.`:""],["mv","Pasos","#2bd48a",cmv,lm?`una caminata o bici suave cierra la meta; el día más bajo fue ${nom(lm)}.`:""]].filter(a=>wp[a[0]]!=null);
   const good=A.filter(a=>wp[a[0]]>=.8),bad=A.filter(a=>wp[a[0]]<.8).sort((x,y)=>wp[x[0]]-wp[y[0]]);
-  const pos=good.length?good.map(a=>`Cumpliste con ${a[1].toLowerCase()} (${pc(wp[a[0]])}).`).join(" "):(A.length?`Lo que mejor te fue: ${A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][1].toLowerCase()} (${pc(wp[A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][0]])}).`:"");
-  const neg=bad.length?bad.map(a=>`${a[1]} (${pc(wp[a[0]])}): ${a[4]}`).join(" "):"Mantén este ritmo la próxima semana.";
+  const cero=!A.some(a=>wp[a[0]]>0);
+  const pos=cero?"Tu semana recién parte: marca lo que vayas haciendo cada día.":good.length?good.map(a=>`Cumpliste con ${a[1].toLowerCase()} (${pc(wp[a[0]])}).`).join(" "):(A.length?`Lo que mejor te fue: ${A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][1].toLowerCase()} (${pc(wp[A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][0]])}).`:"");
+  const neg=cero?"Aún no hay nada anotado.":bad.length?bad.map(a=>`${a[1]} (${pc(wp[a[0]])}): ${a[4]}`).join(" "):"Mantén este ritmo la próxima semana.";
   $("pWeek").innerHTML=`<div class="ch"><h3>Tu cumplimiento de la semana<small>${dd.length} de ${D7.filter(d=>d.s>=DESDE).length} días contados</small></h3></div><div class="big" style="margin-top:6px">${pc(wp.tot)}</div>
-   ${A.map(a=>`<div class="ar"><div class="bar"><span>${a[1]}</span><div style="background:var(--line)"><i style="width:${Math.round(wp[a[0]]*100)}%;background:${a[2]}"></i></div><b>${pc(wp[a[0]])}</b></div><p class="hint" style="margin:4px 0 0">${esc(a[3])}</p></div>`).join("")}
+   ${A.map(a=>`<div class="ar"><div class="bar"><span>${a[1]}</span><div style="background:var(--line)"><i style="width:${Math.round(wp[a[0]]*100)}%;background:${a[2]}"></i></div><b>${pc(wp[a[0]])}</b></div><p class="hint" style="margin:4px 0 0">${esc(a[3].replace(/ de 1 días/g," de 1 día").replace(/ de 1 sesiones/g," de 1 sesión"))}</p></div>`).join("")}
    <h5 class="stl" style="margin-top:16px">Día a día</h5>
    <div class="dt"><div class="dr dh"><span>Día</span><span>Entreno</span><span>Comida</span><span>Pasos</span><span>Total</span></div>
    ${D7.filter(d=>d.past&&tira(S.sel).includes(d.s)).map(d=>`<div class="dr"><span>${DOW[d.i]} ${parse(d.s).getDate()}</span>${d.past?`<span>${pc(d.p.tr)}</span><span>${pc(d.p.pr)}</span><span>${pc(d.p.mv)}</span><b>${pc(d.p.tot)}</b>`:`<span>–</span><span>–</span><span>–</span><b style="color:var(--mut)">–</b>`}</div>`).join("")}
@@ -674,15 +680,16 @@ function renderProg(){
    <div class="flaco"><b>Lo mejorable:</b> ${esc(neg)}</div>`;
   renderRep(w);
 }
-function e1rm(l,w){const m=liftMap().find(q=>q.lift===l);if(!m)return null;const s=dateOf(w,m.dow-1),t=sets(l,w).find(z=>z.top),n=num(peek(s)[m.rk]);return t&&n&&items(s).length?r25((num(peek(s)[m.rk.replace("reps","lbs")])||t.kg)*(1+n/30)):null}
+function e1rm(l,w){const m=liftMap().find(q=>q.lift===l);if(!m)return null;const s=dateOf(w,m.dow-1),t=sets(l,w).find(z=>z.top),n=num(peek(s)[m.rk]);return t&&n&&!CFG.sinMax&&items(s).length?r25((num(peek(s)[m.rk.replace("reps","lbs")])||t.kg)*(1+n/30)):null}
 
 /* ---- reporte ---- */
 let DL=null;
 const WEB=/\.github\.io$|^localhost$/.test(location.hostname); // app web propia: ahí sí se descargan y comparten archivos
+const envTxt=w=>{const e=(S.env||{})[w],d=dateOf(w,6);return e&&e>=d?`Enviado a tu coach el ${dlong(e)}.`:(e?`Último envío: ${dlong(e)}. `:"")+`Mándalo el domingo ${dlong(d)}.`};
 const asunto=w=>`${VER?"PRUEBA · ":""}Reporte ${CFG.apodo} · ${(progW(w)||{}).titulo||"semana "+nSem(w)} · ${corto(w)}`;
-function renderRep(w){
+function renderRep(w){$("pRep").hidden=TODAY<DESDE;
   const mail=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CFG.correo)}&su=${encodeURIComponent(asunto(w))}&body=${encodeURIComponent("Hola coach, te mando mi reporte de la semana "+corto(w)+". Va adjunto el PDF 👊")}`;
-  $("pRep").innerHTML=`<div class="ch"><h3><span class="ok1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>Tu reporte semanal<small>${corto(w).replace("del","Del")}. ${(S.env||{})[w]?"Enviado a tu coach el "+dlong(S.env[w]):"Mándalo el domingo "+dlong(dateOf(w,6))}.</small></h3></div>
+  $("pRep").innerHTML=`<div class="ch"><h3><span class="ok1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>Tu reporte semanal<small>${corto(w).replace("del","Del")}. ${envTxt(w)}</small></h3></div>
    <button class="btn y" id="gen">Generar mi reporte</button>
    <a class="btn wa" id="mail" href="${mail}" target="_blank" rel="noopener" hidden>Abrir el correo</a>
    <p class="hint" id="genm"></p>`;
@@ -708,7 +715,7 @@ function txtRep(w){
     if(pw)activas(x).forEach(k=>{const z=pw.sesiones[k];if(!z)return;L.push(`${z.nombre}: ${z.bloques.filter(b=>x.t[k+":"+b.id]).length}/${z.bloques.length} partes`);lineas(x,k,z).forEach(l=>L.push("- "+l))});
     if(!ONLINE&&IT.length){L.push("Hecho: "+(IT.filter(i=>x.t[i.id]).map(i=>i.n).join(", ")||"nada marcado"));const f=IT.filter(i=>!x.t[i.id]).map(i=>i.n);if(f.length)L.push("Sin marcar: "+f.join(", "));
       IT.filter(i=>i.main).forEach(i=>{const tp=sets(i.main,w).find(z=>z.top),k=i.rk.replace("reps","lbs");if(tp)L.push(`- ${LIFT[i.main][0]}, última serie: ${x[k]?x[k]+" lb":fk(tp.kg)+" lb indicadas"} × ${x[i.rk]||"sin anotar"} repeticiones`)})}
-    L.push(`Proteína ${Math.round(ptotG(x))} de ${metaG(s)} g · Movimiento ${Math.round(p.eq).toLocaleString("es-CL")} pasos`);
+    L.push(`Proteína ${Math.round(ptotG(x))} de ${metaG(s)} g · Pasos ${Math.round(p.eq).toLocaleString("es-CL")}`);
     if((x.fx||[]).length)L.push("Otros alimentos: "+x.fx.map(o=>o.n).join(", "));
     if(x.cw)L.push((ONLINE?"Sesión: ":"WOD: ")+x.cw);if(x.cf)L.push("Fuerza: "+x.cf);if(x.nota)L.push("Conclusión: "+x.nota)};
   diasW(w).filter(s=>s<=TODAY&&s>=DESDE).forEach(dia);
@@ -735,7 +742,7 @@ async function repWeb(w){const g=$("gen"),m=$("genm");g.disabled=true;g.textCont
     try{const b64=await new Promise((si,no)=>{const f=new FileReader();f.onload=()=>si(f.result.split(",")[1]);f.onerror=no;f.readAsDataURL(file)});
       const res=await fetch(CFG.envio,{method:"POST",signal:ct.signal,body:JSON.stringify({id:CFG.id,asunto:asunto(w),texto:txtRep(w),archivo:fn,pdf:b64})});
       ok=(await res.json()).ok===true}catch(e){}
-    if(ok){S.env=S.env||{};S.env[w]=TODAY;saveUi();const q=$("pRep").querySelector("h3 small");if(q)q.textContent=`${corto(w).replace("del","Del")}. Enviado a tu coach el ${dlong(TODAY)}.`}
+    if(ok){S.env=S.env||{};S.env[w]=TODAY;saveUi();const q=$("pRep").querySelector("h3 small");if(q)q.textContent=`${corto(w).replace("del","Del")}. ${envTxt(w)}`}
     clearTimeout(tm);g.disabled=false;
     g.textContent=ok?"Enviar de nuevo":"Intentar de nuevo";g.className=ok?"btn o":"btn y";
     g.insertAdjacentHTML("beforebegin",`<div id="repx"><p class="msg ${ok?"ok":""}">${ok?"Listo, tu reporte le llegó a tu coach ✓":"No se pudo confirmar el envío. Revisa tu internet e intenta de nuevo."}</p><button class="btn o" id="rdl">Descargar el PDF</button></div>`);
@@ -764,6 +771,8 @@ let LOGO=null;window.__otbPdf=w=>makePdf(w);
 async function logo(){if(LOGO)return LOGO;try{const b=await (await fetch("logo_otb.png")).blob();LOGO=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){}return LOGO}
 async function makePdf(w){
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16;
+  const lim=s=>String(s).replace(/≈/g,"aprox.").replace(/[→➡]/g,"->").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[✓✔✅]/g,"(ok)").replace(/−/g,"-").replace(/[^\n\x20-\x7e\u00a0-\u00ff–—‘’“”•…€]/gu,"").replace(/ {2,}/g," "),limT=v=>Array.isArray(v)?v.map(lim):lim(v),tx=doc.text.bind(doc),sp=doc.splitTextToSize.bind(doc);
+  doc.text=(s,...a)=>tx(limT(s),...a);doc.splitTextToSize=(s,...a)=>sp(lim(s),...a);
   const q=wpct(w)||{tot:0,tr:null,pr:0,mv:0},f=flaco(q);
   const C={bk:[20,18,23],vi:[138,0,240],ye:[255,217,0],gr:[110,104,120],ln:[225,222,230],ok:[43,212,138]};
   const fill=c=>doc.setFillColor(...c),col=c=>doc.setTextColor(...c);
@@ -779,9 +788,9 @@ async function makePdf(w){
     fill(C.ln);doc.roundedRect(115,yy,60,4,2,2,"F");if(v){fill(a[2]);doc.roundedRect(115,yy,Math.max(4,60*v),4,2,2,"F")}
     doc.setFont("helvetica","bold");doc.text(P(v),194,yy+3.5,{align:"right"})});
   y+=28;
-  if(f){fill([255,247,204]);doc.roundedRect(M,y,W-2*M,12,3,3,"F");col(C.bk);doc.setFontSize(10);doc.setFont("helvetica","bold");doc.text("Donde más se cae: "+f[1]+" ("+P(q[f[0]])+")",M+4,y+7.5);y+=20}
+  if(f&&q[f[0]]<.8){fill([255,247,204]);doc.roundedRect(M,y,W-2*M,12,3,3,"F");col(C.bk);doc.setFontSize(10);doc.setFont("helvetica","bold");doc.text("Donde más se cae: "+f[1]+" ("+P(q[f[0]])+")",M+4,y+7.5);y+=20}
   col(C.bk);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Día a día",M,y);y+=6;
-  const hd=["Día","Total","Entreno","Proteína","Movimiento"],xs=[M,52,80,112,146];
+  const hd=["Día","Total","Entreno","Proteína","Pasos"],xs=[M,52,80,112,146];
   doc.setFontSize(9);col(C.gr);hd.forEach((h,i)=>doc.text(h,xs[i],y));y+=2;
   const raw=[];
   diasW(w).forEach(s=>{const i=dowOf(s)-1,x=peek(s),p=pct(s),L=items(s);if(s<DESDE)return;y+=7;
@@ -799,7 +808,7 @@ async function makePdf(w){
   const para=(lab,txt)=>{const L=doc.splitTextToSize(txt.trim(),W-2*M-4);need(11);doc.setFont("helvetica","bold");col(C.vi);doc.setFontSize(9);doc.text(lab,M+2,y);y+=5;
     doc.setFont("helvetica","normal");col(C.bk);doc.setFontSize(10);L.forEach(l=>{need(5);doc.text(l,M+2,y);y+=5});y+=2};
   const dias=diasW(w).map(s=>[dowOf(s)-1,s]).filter(([i,s])=>{const x=peek(s),a=x.am||{};return s<=TODAY&&(x.cw||x.cf||x.nota||a.peso||a.sueno||a.energia||a.nota||(x.fx||[]).length)});
-  if(dias.length){y+=14;need(20);col(C.bk);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Cómo se sintió, día a día",M,y);y+=8;
+  if(dias.length){y+=14;need(40);col(C.bk);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Cómo se sintió, día a día",M,y);y+=8;
     dias.forEach(([i,s])=>{const x=peek(s);need(18);fill(C.bk);doc.roundedRect(M,y-5,W-2*M,8,2,2,"F");col(C.ye);doc.setFont("helvetica","bold");doc.setFontSize(11);
       doc.text(DOW[i]+" "+dlabel(s)+"  ·  "+P(pct(s).tot),M+3,y);y+=9;
       {const a=x.am||{},L=[a.peso?"Peso "+a.peso+" kg":"",a.sueno?"Sueño "+a.sueno+" h":"",a.energia?"Energía "+a.energia+"/5":""].filter(Boolean).join("  ·  ");if(L||a.nota)para("AL DESPERTAR",(L?L+"\n":"")+(a.nota||""))}

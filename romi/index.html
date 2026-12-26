@@ -380,7 +380,8 @@ const D=k=>(S.d[k]=S.d[k]||{t:{},f:[],pasos:"",min:"",reps:"",nota:""});
 const peek=k=>S.d[k]||{t:{},f:[],pasos:"",min:"",reps:"",nota:""};
 /* la lista cambió de orden: lo ya anotado se pasa al alimento que corresponde */
 if(!(S.fv>=2)){const M=[0,2,4,7,8,9,6,10,11,12,13,14,16,15,17,18];Object.values(S.d).forEach(x=>{if(Array.isArray(x.f))x.f=x.f.map(n=>M[n]).filter(n=>n!=null)});S.fv=2;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-if(S.fv<3){if(CFG.antes)Object.values(S.d).forEach(x=>{if(!Array.isArray(x.f)||!x.f.length)return;const f=[];x.f.forEach(i=>{const o=CFG.antes[i];if(!o)return;const g=o[2]!=null?o[2]:o[1]*25,n=CFG.comidas.findIndex(c=>c[0]===o[0]&&c[2]===g);if(n>=0)f.push(n);else(x.fx=x.fx||[]).push({n:o[0],v:o[1],g})});x.f=f});S.fv=3;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const pasaF=x=>{if(!CFG.antes||!Array.isArray(x.f)||!x.f.length)return;const f=[];x.f.forEach(i=>{const o=CFG.antes[i];if(!o)return;const g=o[2]!=null?o[2]:o[1]*25,n=CFG.comidas.findIndex(c=>c[0]===o[0]&&c[2]===g);if(n>=0)f.push(n);else(x.fx=x.fx||[]).push({n:o[0],v:o[1],g})});x.f=f};
+if(S.fv<3){Object.values(S.d).forEach(pasaF);S.fv=3;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 S.sel=null;S.tab="hoy";if(!S.sel){const w=curWeek();S.sel=TODAY>=DESDE&&TODAY<=dateOf(CFG.semanas,6)?TODAY:ini(w)}
 if((S.sel>TODAY||S.sel<DESDE)&&TODAY>=DESDE)S.sel=TODAY;
 if(VER)S.sel=DESDE;
@@ -849,7 +850,7 @@ function renderPase(){const c=$("pPase");if(!c)return;
     const dat=()=>$("pdd").textContent=JSON.stringify({otb:CFG.id,d:S.d});dat();$("cpd").onclick=async()=>{const T=dat();toast(await copiar(T,$("pdd"))?"Datos copiados":"Quedó seleccionado: mantén apretado y copia")}}
   if(WEB&&CFG.pase&&!S.pase){c.hidden=false;c.innerHTML=`<div class="ch"><h3>Traer mis datos<small>Pega aquí lo que copiaste en tu app anterior.</small></h3></div><textarea id="ptx" aria-label="Datos de tu app anterior"></textarea><button class="btn o" id="ptr">Traer mis datos</button>`;
     $("ptr").onclick=()=>{let j;try{j=JSON.parse($("ptx").value.trim())}catch(e){}if(!j||j.otb!==CFG.id||!j.d||typeof j.d!=="object"){toast("Eso no son tus datos: cópialos de nuevo");return}
-      let n=0;for(const k in j.d)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.d[k]&&typeof j.d[k]==="object"&&!(S.d[k]&&activas(S.d[k]).length)){const v=j.d[k];if(!v.t||typeof v.t!=="object")v.t={};S.d[k]=v;n++}
+      let n=0;for(const k in j.d)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.d[k]&&typeof j.d[k]==="object"&&!(S.d[k]&&activas(S.d[k]).length)){const v=j.d[k];if(!v.t||typeof v.t!=="object")v.t={};pasaF(v);S.d[k]=v;n++}
       if(n){S.pase=1;c.hidden=true}save();all();toast(n?"Listo, tus datos están aquí":"No había datos nuevos")}}}
 let LOGO=null;window.__otbPdf=w=>makePdf(w);
 async function logo(){if(LOGO)return LOGO;try{const b=await (await fetch("logo_otb.png")).blob();LOGO=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){}return LOGO}

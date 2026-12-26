@@ -313,7 +313,7 @@ const CFG={
   gxkg:2,
   palmas:5,                        // meta mientras no anote su peso
   estira:(()=>{const A=[["Paloma izquierda",5,"Pierna izquierda adelante","estiramiento de paloma"],["Paloma derecha",5,"Pierna derecha adelante","estiramiento de paloma"],["Espalda y cadera",10,"Suave y sin dolor","estiramiento suave de espalda y cadera acostada"]],
-    B=[["Cuádriceps izquierdo",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["Cuádriceps derecho",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["En el piso, alejando manos",5,"Te sientas y llevas las manos lejos","estiramiento sentado en el piso manos adelante"],["Posición de niño",5,"Brazos al lado del cuerpo","posición de niño brazos al lado del cuerpo"]];return {1:A,2:B,3:A,4:B,5:A,6:B,7:A}})(),
+    B=[["Cuádriceps izquierdo",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["Cuádriceps derecho",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["En el piso, alejando manos",5,"Te sientas y llevas las manos lejos","estiramiento sentado en el piso manos adelante"],["Posición de niño",5,"Brazos al lado del cuerpo","posición de niño brazos al lado del cuerpo"]];return {1:A,2:B,3:A,4:B,5:A,6:B,7:[...A,...B]}})(),
   pasos:10000,
   minutos:75,
   comidas:[["Pollo o pavo (palma)",1],["Vacuno o cerdo (palma)",1],["Pescado o marisco (palma)",1],["Lata de atún",1],["Batido proteína (1 scoop)",1],["2 huevos",0.5],["2 claras",0.25],["Yogur proteico",0.75],["Yogur normal",0.25],["Legumbres (1 plato)",0.5],["Queso (2 láminas)",0.25],["Quesillo (2 láminas)",0.25],["Queso cottage (½ taza)",0.5],["Vaso de leche",0.25],["Jamón de pavo (3 láminas)",0.25],["Tofu o soya (palma)",0.5]],
@@ -533,8 +533,8 @@ function pesoDe(s){let k=null;Object.keys(S.d).sort().forEach(d=>{if(d<=s){const
 function metaG(s){const p=pesoDe(s);return (p?Math.max(1,Math.round(p*(CFG.gxkg||2)/PG)):CFG.palmas)*PG} // meta en palmas enteras según el peso
 const ESTI_A=[["Paloma izquierda",5,"Pierna izquierda adelante","estiramiento de paloma"],["Paloma derecha",5,"Pierna derecha adelante","estiramiento de paloma"],["Cactus izquierda",5,"Brazo izquierdo en cactus","estiramiento cactus de pecho"],["Cactus derecha",5,"Brazo derecho en cactus","estiramiento cactus de pecho"]],
   ESTI_B=[["Cuádriceps izquierdo",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["Cuádriceps derecho",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["En el piso, alejando manos",5,"Te sientas y llevas las manos lejos","estiramiento sentado en el piso manos adelante"],["Niño en altura",5,"Posición de niño, manos en altura","estiramiento posición de niño con manos elevadas"]];
-const ESTIRA={min:20,dias:CFG.estira||{1:ESTI_A,2:ESTI_B,3:ESTI_A,4:ESTI_B,5:ESTI_A,6:ESTI_B,7:ESTI_A}}; // 1=lunes ... 7=domingo; [nombre, minutos, detalle, búsqueda del video]
-const estDe=s=>ESTIRA.dias[dowOf(s)],minEs=x=>num(x.es)||0,metaP=s=>s<ES0?8000:CFG.pasos;
+const ESTIRA={dias:CFG.estira||{1:ESTI_A,2:ESTI_B,3:ESTI_A,4:ESTI_B,5:ESTI_A,6:ESTI_B,7:[...ESTI_A,...ESTI_B]}}; // 1=lunes ... 7=domingo; [nombre, minutos, detalle, búsqueda del video]
+const estDe=s=>ESTIRA.dias[dowOf(s)],metaE=s=>estDe(s).reduce((q,e)=>q+e[1],0),minEs=x=>num(x.es)||0,metaP=s=>s<ES0?8000:CFG.pasos;
 const VALE={tr:50,pr:30,mv:10,es:10},ES0="2026-12-28"; // cuánto vale cada cosa; el estiramiento cuenta desde ES0
 const q4=v=>Math.round(v*4)/4;
 function pct(s){
@@ -543,7 +543,7 @@ function pct(s){
   const pr=Math.min(1,ptotG(x)/metaG(s));
   const eq=(num(x.pasos)||0)+((num(x.min)||0)+(num(x.bici)||0)+(num(x.remo)||0))*(CFG.pasos/CFG.minutos);
   const mv=Math.min(1,eq/metaP(s));
-  const es=s<ES0?null:Math.min(1,minEs(x)/ESTIRA.min),v={tr,pr,mv,es},K4=Object.keys(VALE).filter(k=>v[k]!=null); // lo que no toca ese día se reparte en proporción
+  const es=s<ES0?null:Math.min(1,minEs(x)/metaE(s)),v={tr,pr,mv,es},K4=Object.keys(VALE).filter(k=>v[k]!=null); // lo que no toca ese día se reparte en proporción
   const tot=K4.reduce((a,k)=>a+v[k]*VALE[k],0)/K4.reduce((a,k)=>a+VALE[k],0);
   return {tr,pr,mv,es,tot,eq};
 }
@@ -558,7 +558,7 @@ function wpct(w){
 const P=x=>x==null?"–":Math.round(x*100)+"%";
 const AREAS=[["tr","Entrenamiento","#8A00F0"],["pr","Alimentación","#FFD900"],["mv","Pasos","#2bd48a"],["es","Estiramiento","#f6f4f9"]];
 function flaco(p){const a=AREAS.filter(a=>p[a[0]]!=null).sort((x,y)=>p[x[0]]-p[y[0]])[0];return a?a:null}
-const FLACO={tr:"Marca cada parte del entreno al terminarla. Si un día no alcanzas todo, haz al menos la fuerza.",pr:"Suma una palma en la comida donde más te falta: el desayuno o la once suelen ser las más flojas.",mv:"Una caminata de 20 minutos después de almuerzo o 15 minutos de bici suave cierran la meta casi sola.",es:"20 minutos suaves antes de dormir, de a 5 si te acomoda."};
+const FLACO={tr:"Marca cada parte del entreno al terminarla. Si un día no alcanzas todo, haz al menos la fuerza.",pr:"Suma una palma en la comida donde más te falta: el desayuno o la once suelen ser las más flojas.",mv:"Una caminata de 20 minutos después de almuerzo o 15 minutos de bici suave cierran la meta casi sola.",es:"Hazlo suave antes de dormir, de a 5 minutos si te acomoda."};
 
 /* ---- guardado ---- */
 let REF=null,busy=false,again=false,wt=null;
@@ -663,10 +663,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&EC.run){E
 function renderEst(){
   const x=peek(S.sel);$("cEst").hidden=S.sel<ES0;$("cEst").className="card clave";
   const s=S.sel;
-  $("cEst").innerHTML=`<h3>🧘 Estiramiento</h3><p class="meta">Meta: <b>${ESTIRA.min} minutos</b>, idealmente antes de dormir</p>
+  $("cEst").innerHTML=`<h3>🧘 Estiramiento</h3><p class="meta">Meta: <b>${metaE(s)} minutos</b>, idealmente antes de dormir</p>
    <div class="ests">${estDe(s).map((q,i)=>`<div class="esr"><button class="esk" data-es="${i}" aria-pressed="${(x.eb||[]).includes(i)}"><i>${chk}</i><span>${esc(q[0])}<small>${esc(q[2])}</small></span></button><a class="esv" href="${vurl(q[3])}" target="_blank" rel="noopener" aria-label="Video de ${esc(q[0])}">${play}</a><button class="esc" data-ec="${i}" aria-label="Reloj de ${esc(q[0])}">${ecTxt(s,i)}</button></div>`).join("")}</div>
    <div class="esm"><label for="es">Minutos que hiciste</label><input id="es" inputmode="numeric" placeholder="0" autocomplete="off"></div><p class="msg" id="esh"></p>`;
-  const e=$("es"),upd=()=>{const m=minEs(peek(s)),h=$("esh"),f=ESTIRA.min-m;h.className="msg"+(f<=0?" ok":"");h.textContent=f<=0?"¡Meta cumplida! 💪":m?`Llevas ${Math.round(m/ESTIRA.min*100)}% · te faltan ${f} minutos`.replace("faltan 1 minutos","falta 1 minuto"):""};
+  const e=$("es"),upd=()=>{const m=minEs(peek(s)),h=$("esh"),f=metaE(s)-m;h.className="msg"+(f<=0?" ok":"");h.textContent=f<=0?"¡Meta cumplida! 💪":m?`Llevas ${Math.round(m/metaE(s)*100)}% · te faltan ${f} minutos`.replace("faltan 1 minutos","falta 1 minuto"):""};
   e.value=x.es||"";upd();
   const fin=()=>{save();upd();renderTop();renderBan()};
   e.oninput=()=>{D(s).es=e.value.replace(/\D/g,"").slice(0,3);fin()};
@@ -707,8 +707,8 @@ function renderProg(){
   const cpr=`Llegaste a tu meta de proteína ${pOk} de ${dd.length} días.`+(pOk<dd.length&&lp?` El día más bajo fue ${nom(lp)} (${Math.round(ptotG(lp.x))} de ${metaG(lp.s)} g).`:"");
   const mOk=dd.filter(d=>d.p.mv>=1).length,lm=low("mv");
   const cmv=`Cumpliste tu meta de pasos ${mOk} de ${dd.length} días.`+(mOk<dd.length&&lm?` El día más bajo fue ${nom(lm)} (${Math.round(lm.p.eq).toLocaleString("es-CL")} pasos).`:"");
-  const eD=dd.filter(d=>d.p.es!=null),le=low("es"),eOk=eD.filter(d=>d.p.es>=1).length,ces=`Cumpliste tus ${ESTIRA.min} minutos ${eOk} de ${eD.length} días.`+(eOk<eD.length&&le?` El día más bajo fue ${nom(le)} (${minEs(le.x)} min).`:"");
-  const A=[["tr","Entrenamiento","#8A00F0",ctr,"completa todas las partes de cada día de entreno."],["pr","Alimentación","#FFD900",cpr,lp?`suma una palma en tu comida más floja; el día más bajo fue ${nom(lp)}.`:""],["mv","Pasos","#2bd48a",cmv,lm?`una caminata o bici suave cierra la meta; el día más bajo fue ${nom(lm)}.`:""],["es","Estiramiento","#f6f4f9",ces,le?`haz tus ${ESTIRA.min} minutos antes de dormir; el día más bajo fue ${nom(le)}.`:""]].filter(a=>wp[a[0]]!=null);
+  const eD=dd.filter(d=>d.p.es!=null),le=low("es"),eOk=eD.filter(d=>d.p.es>=1).length,ces=`Cumpliste tu meta de estiramiento ${eOk} de ${eD.length} días.`+(eOk<eD.length&&le?` El día más bajo fue ${nom(le)} (${minEs(le.x)} de ${metaE(le.s)} min).`:"");
+  const A=[["tr","Entrenamiento","#8A00F0",ctr,"completa todas las partes de cada día de entreno."],["pr","Alimentación","#FFD900",cpr,lp?`suma una palma en tu comida más floja; el día más bajo fue ${nom(lp)}.`:""],["mv","Pasos","#2bd48a",cmv,lm?`una caminata o bici suave cierra la meta; el día más bajo fue ${nom(lm)}.`:""],["es","Estiramiento","#f6f4f9",ces,le?`hazlo antes de dormir; el día más bajo fue ${nom(le)}.`:""]].filter(a=>wp[a[0]]!=null);
   const good=A.filter(a=>wp[a[0]]>=.8),bad=A.filter(a=>wp[a[0]]<.8).sort((x,y)=>wp[x[0]]-wp[y[0]]);
   const cero=!A.some(a=>wp[a[0]]>0);
   const pos=cero?"Tu semana recién parte: marca lo que vayas haciendo cada día.":good.length?good.map(a=>`Cumpliste con ${a[1].toLowerCase()} (${pc(wp[a[0]])}).`).join(" "):(A.length?`Lo que mejor te fue: ${A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][1].toLowerCase()} (${pc(wp[A.slice().sort((x,y)=>wp[y[0]]-wp[x[0]])[0][0]])}).`:"");
@@ -759,7 +759,7 @@ function txtRep(w){
     if(pw)activas(x).forEach(k=>{const z=pw.sesiones[k];if(!z)return;L.push(`${z.nombre}: ${z.bloques.filter(b=>x.t[k+":"+b.id]).length}/${z.bloques.length} partes`);lineas(x,k,z).forEach(l=>L.push("- "+l))});
     if(!ONLINE&&IT.length){L.push("Hecho: "+(IT.filter(i=>x.t[i.id]).map(i=>i.n).join(", ")||"nada marcado"));const f=IT.filter(i=>!x.t[i.id]).map(i=>i.n);if(f.length)L.push("Sin marcar: "+f.join(", "));
       IT.filter(i=>i.main).forEach(i=>{const tp=sets(i.main,w).find(z=>z.top),k=i.rk.replace("reps","lbs");if(tp)L.push(`- ${LIFT[i.main][0]}, última serie: ${x[k]?x[k]+" lb":fk(tp.kg)+" lb indicadas"} × ${x[i.rk]||"sin anotar"} repeticiones`)})}
-    L.push(`Proteína ${Math.round(ptotG(x))} de ${metaG(s)} g · Pasos ${Math.round(p.eq).toLocaleString("es-CL")}${p.es==null?"":` · Estiramiento ${minEs(x)} de ${ESTIRA.min} min`}`);
+    L.push(`Proteína ${Math.round(ptotG(x))} de ${metaG(s)} g · Pasos ${Math.round(p.eq).toLocaleString("es-CL")}${p.es==null?"":` · Estiramiento ${minEs(x)} de ${metaE(s)} min`}`);
     if((x.fx||[]).length)L.push("Otros alimentos: "+x.fx.map(o=>o.n).join(", "));
     if(x.cw)L.push((ONLINE?"Sesión: ":"WOD: ")+x.cw);if(x.cf)L.push("Fuerza: "+x.cf);if(x.nota)L.push("Conclusión: "+x.nota)};
   diasW(w).filter(s=>s<=TODAY&&s>=DESDE).forEach(dia);
@@ -841,7 +841,7 @@ async function makePdf(w){
     doc.setDrawColor(...C.ln);doc.line(M,y-5,W-M,y-5);col(C.bk);doc.setFont("helvetica","bold");doc.text(DOW[i]+" "+dlabel(s),xs[0],y);doc.setFont("helvetica","normal");
     if(s>TODAY){col(C.gr);doc.text("aún no llega",xs[1],y);return}
     doc.text(P(p.tot),xs[1],y);doc.text(L.length?`${L.filter(it=>x.t[it.id]).length}/${L.length}`:"descanso",xs[2],y);
-    doc.text(`${Math.round(ptotG(x))} de ${metaG(s)} g`,xs[3],y);doc.text(`${Math.round(p.eq).toLocaleString("es-CL")} pasos`,xs[4],y);doc.text(p.es==null?"–":`${minEs(x)} de ${ESTIRA.min} min`,xs[5],y);
+    doc.text(`${Math.round(ptotG(x))} de ${metaG(s)} g`,xs[3],y);doc.text(`${Math.round(p.eq).toLocaleString("es-CL")} pasos`,xs[4],y);doc.text(p.es==null?"–":`${minEs(x)} de ${metaE(s)} min`,xs[5],y);
     raw.push([s,L.filter(it=>x.t[it.id]).length,L.length,ptot(x),num(x.pasos)||0,(num(x.min)||0)+(num(x.bici)||0)+(num(x.remo)||0),[num(x.reps),num(x.reps1)],num((x.am||{}).peso),num((x.am||{}).sueno),(x.am||{}).energia||null,(activas(x)[0]??-1)+1||null,p.es==null?null:minEs(x)]);});
   y+=12;col(C.bk);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(ONLINE?"Sesiones de la semana":"Fuerza 5/3/1 · última serie",M,y);doc.setFontSize(10);
   if(ONLINE)y=onlinePdf(doc,w,y,C,col,M,W);

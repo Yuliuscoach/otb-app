@@ -264,7 +264,7 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .wrap:not(.com)>#cProt{display:none}.wrap.com>.hero,.wrap.com>.card:not(#cProt),.wrap.com>.ban{display:none}.wrap.com>.tcom{display:block}
 .card.clave h3{font-size:16px;white-space:nowrap}
 .hero{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:4px 0 8px}
-.hi{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.hi img{height:46px;width:auto;display:block}
+.hero .hi{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.hi img{height:46px;width:auto;display:block}
 .hero h1{font-size:clamp(26px,8.2vw,36px);line-height:1.15;margin:0}.ring{width:122px;height:122px}
 .ban h2{font-size:14px;white-space:nowrap}.ban .bars{gap:10px}
 .refs b{font-size:18px;white-space:nowrap}
@@ -300,6 +300,10 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 #cEst .ests{gap:5px}#cEst .esr{grid-template-columns:minmax(0,1fr) 32px 62px 30px;gap:4px}#cEst .ests button,#cEst .esv{min-height:40px;border-radius:10px}#cEst .esk{gap:7px;padding:4px 7px;font-size:13.5px}#cEst .esk i{width:18px;height:18px}#cEst .esk svg{width:11px;height:11px}#cEst .esc{font-size:13px}
 @media(max-width:380px){#cEst .esr{grid-template-columns:minmax(0,1fr) 28px 57px 26px;gap:3px}#cEst .esk{gap:5px!important;padding:4px 5px!important;font-size:12.5px!important}}
 @media(max-width:345px){#cEst .esk span{white-space:normal}}
+#cProt .foods .fd:last-child:nth-child(odd){grid-column:1/-1}.fl span{min-width:0;overflow-wrap:anywhere}
+#cMov .mvr input{padding:0 2px}@media(max-width:345px){#cMov .mvr{grid-template-columns:minmax(0,1fr) 62px 100px}}
+#otroF+div{margin-top:8px}#otroF+div .fl:first-child{border-top:0}
+.cerrada{text-align:center;padding:28px 18px;margin-top:24px}.cerrada img{height:52px;width:auto;margin:0 auto 18px;display:block}.cerrada h1{font-size:30px;margin:0 0 10px}.cerrada p{margin:0;font-size:16px;line-height:1.45}.cerrada b{color:var(--ye)}
 /* reporte: lo más importante del domingo */
 #pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -325,6 +329,7 @@ const CFG={
   apodo:"Yoci",
   nombreCompleto:"Yoci",
   inicio:"2026-12-28",             // lunes de la semana 1
+  abre:"2026-12-28",               // cerrada hasta este día
   siempre:true,                    // abierta desde antes de partir
   soloCelular:true,                // lo que anota queda en su celular
   semanas:9,
@@ -333,7 +338,8 @@ const CFG={
   palmas:5,                        // meta mientras no anote su peso
   pasos:10000,
   minutos:75,
-  comidas:[["Carne de vacuno (palma)",1,25],["Cerdo (palma)",1,25],["Pescado (palma)",1,25],["Trutro de pollo (palma)",1,25],["1 huevo",0.25,6.25],["Batido proteína (1 scoop)",1,25],["Queso (2 láminas)",0.25,6.25],["Pechuga de pollo (palma)",1,25],["Carne molida (palma)",1,25],["Lata de atún",1,25],["½ lata de jurel",0.75,18.75],["Mariscos (palma)",0.75,18.75],["Queso rallado (3 cdas)",0.25,6.25],["Frutos secos (puñado)",0.25,6.25]],
+  comidas:[["Pechuga de pollo (palma)",1,25],["Trutro de pollo (palma)",1,25],["Pavo (palma)",1,25],["Carne de vacuno (palma)",1,25],["Carne molida (palma)",1,25],["Cerdo (palma)",1,25],["Hamburguesa",0.75,18.75],["Pescado (palma)",1,25],["Lata de atún",1,25],["½ lata de jurel",0.75,18.75],["Lata de sardinas",0.75,18.75],["Mariscos",0.75,18.75],["1 huevo",0.25,6.25],["2 claras",0.25,6.25],["Jamón (2 láminas)",0.25,6.25],["Batido proteína (1 scoop)",1,25],["Queso (2 láminas)",0.25,6.25],["Queso fresco (trozo)",0.25,6.25],["Queso rallado (3 cdas)",0.25,6.25],["Queso de cabra (trozo)",0.25,6.25],["Queso cottage (½ taza)",0.5,12.5],["Leche (vaso)",0.25,6.25],["Leche sin lactosa (vaso)",0.25,6.25],["Leche proteica (vaso)",0.5,12.5],["Yogur normal",0.25,6.25],["Yogur proteico",0.5,12.5],["Yogur griego",0.5,12.5],["Legumbres (1 plato)",0.5,12.5],["Tofu o soya",0.5,12.5],["Hummus (3 cdas)",0.25,6.25],["Frutos secos (puñado)",0.25,6.25],["Semillas (3 cdas)",0.25,6.25],["Avena (½ taza)",0.25,6.25],["Mantequilla maní (2 cdas)",0.25,6.25]], // misma lista para todos, menos Juan
+  antes:[["Carne de vacuno (palma)",1,25],["Cerdo (palma)",1,25],["Pescado (palma)",1,25],["Trutro de pollo (palma)",1,25],["1 huevo",0.25,6.25],["Batido proteína (1 scoop)",1,25],["Queso (2 láminas)",0.25,6.25],["Pechuga de pollo (palma)",1,25],["Carne molida (palma)",1,25],["Lata de atún",1,25],["½ lata de jurel",0.75,18.75],["Mariscos (palma)",0.75,18.75],["Queso rallado (3 cdas)",0.25,6.25],["Frutos secos (puñado)",0.25,6.25]], // lista anterior: solo para traspasar lo ya anotado
   whatsapp:"",
   correo:"",
   pdfs:{},
@@ -375,7 +381,8 @@ const dlabel=s=>{const d=parse(s);return d.getDate()+" "+MES[d.getMonth()]};
 const D=k=>(S.d[k]=S.d[k]||{t:{},f:[],pasos:"",min:"",reps:"",nota:""});
 const peek=k=>S.d[k]||{t:{},f:[],pasos:"",min:"",reps:"",nota:""};
 /* la lista cambió de orden: lo ya anotado se pasa al alimento que corresponde */
-if(S.fv!==2){const M=[0,2,4,7,8,9,6,10,11,12,13,14,16,15,17,18];Object.values(S.d).forEach(x=>{if(Array.isArray(x.f))x.f=x.f.map(n=>M[n]).filter(n=>n!=null)});S.fv=2;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(!(S.fv>=2)){const M=[0,2,4,7,8,9,6,10,11,12,13,14,16,15,17,18];Object.values(S.d).forEach(x=>{if(Array.isArray(x.f))x.f=x.f.map(n=>M[n]).filter(n=>n!=null)});S.fv=2;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+if(S.fv<3){if(CFG.antes)Object.values(S.d).forEach(x=>{if(!Array.isArray(x.f)||!x.f.length)return;const f=[];x.f.forEach(i=>{const o=CFG.antes[i];if(!o)return;const g=o[2]!=null?o[2]:o[1]*25,n=CFG.comidas.findIndex(c=>c[0]===o[0]&&c[2]===g);if(n>=0)f.push(n);else(x.fx=x.fx||[]).push({n:o[0],v:o[1],g})});x.f=f});S.fv=3;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 S.sel=null;S.tab="hoy";if(!S.sel){const w=curWeek();S.sel=TODAY>=DESDE&&TODAY<=dateOf(CFG.semanas,6)?TODAY:ini(w)}
 if((S.sel>TODAY||S.sel<DESDE)&&TODAY>=DESDE)S.sel=TODAY;
 if(VER)S.sel=DESDE;
@@ -669,7 +676,7 @@ function renderProtCard(){
    <div class="palms" style="--n:${np<=6?np:np<=8?4:5}">${Array.from({length:np},(_,i)=>{const f=Math.round(Math.min(1,Math.max(0,n-i))*4)/4;return `<div class="pa ${f>=1?"on":f>0?"part":""}" style="--f:${f*100}%">${palm}</div>`}).join("")}</div>
    <div class="foods">${CFG.comidas.map((c,i)=>!c?"":`<button class="fd" data-fd="${i}">${esc(c[0].replace(/ \(.*\)/,""))}<span>${esc(porc(c))} · ${Math.round(gOf(c))}&nbsp;g</span></button>`).join("")}</div>
    <button class="fd" id="otro" style="width:100%;margin-top:8px;text-align:center">＋ Otro alimento</button>
-   <div id="otroF" hidden style="margin-top:8px"><input id="otroN" aria-label="Qué comiste" placeholder="¿Qué comiste? Ej: pato, salmón, tofu" maxlength="60" autocomplete="off"><div class="feel" style="margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))">${[[.25,"+¼"],[.5,"+½"],[.75,"+¾"],[1,"+1"]].map(o=>`<button data-ov="${o[0]}">${o[1]} palma</button>`).join("")}</div></div>
+   <div id="otroF" hidden style="margin-top:8px"><input id="otroN" aria-label="Qué comiste" placeholder="¿Qué comiste? Ej: pato" maxlength="60" autocomplete="off"><div class="feel" style="margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))">${[[.25,"+¼"],[.5,"+½"],[.75,"+¾"],[1,"+1"]].map(o=>`<button data-ov="${o[0]}">${o[1]} palma</button>`).join("")}</div></div>
    <div>${(x.f||[]).map((i,j)=>CFG.comidas[i]?`<div class="fl"><span>${esc(CFG.comidas[i][0])} <b style="color:var(--ye)">${Math.round(gOf(CFG.comidas[i]))}&nbsp;g</b></span><button data-rm="${j}" aria-label="Quitar">✕</button></div>`:"").join("")}${(x.fx||[]).map((o,j)=>`<div class="fl"><span>${esc(o.n)} <b style="color:var(--ye)">${Math.round(o.g!=null?o.g:o.v*PG)}&nbsp;g</b></span><button data-rx="${j}" aria-label="Quitar">✕</button></div>`).join("")}</div>`;
 }
 /* reloj del estiramiento: uno a la vez; guarda cada segundo hecho, aunque no complete los 5 minutos */
@@ -923,6 +930,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rest]");if
   b.dataset.lab=b.dataset.lab||b.textContent;const end=Date.now()+(+b.dataset.rest)*1000;RS.b=b;b.classList.add("p");beep(880,.12);
   const t=()=>{const l=end-Date.now();if(l<=0){restStop();beep(990,.4);setTimeout(()=>beep(990,.4),350);toast("¡A la siguiente!");return}b.textContent="⏱ "+mmss(l)+" · tocar para parar"};t();RS.iv=setInterval(t,250)},true);
 all();renderPase();
+/* abre:"AAAA-MM-DD" = la app se ve cerrada hasta ese día; el coach entra igual con ?ver */
+if(CFG.abre&&!VER&&ds(new Date())<CFG.abre){document.querySelectorAll(".wrap,.nav").forEach(e=>e.style.display="none");
+  document.body.insertAdjacentHTML("afterbegin",`<main class="wrap"><div class="card cerrada"><img src="logo_otb.png" alt="Over the Box"><h1>Hola, ${esc(CFG.apodo)}</h1><p>Tu app se abre el<br><b>lunes ${dlong(CFG.abre)}</b> 🔒</p></div></main>`);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ds(new Date())>=CFG.abre)location.reload()})}
 if(VER)document.querySelector(".hero").insertAdjacentHTML("beforebegin",`<p class="msg" style="margin:0 0 8px">Vista de prueba: lo que marques aquí no cuenta.</p>`);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&HOY()!==TODAY)location.reload()});
 if(ONLINE)(CFG.cifrado?abre("programa.json").then(b=>JSON.parse(new TextDecoder().decode(b))):fetch("programa.json",{cache:"no-store"}).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.semanas){PROG=j;all()}}).catch(()=>{});

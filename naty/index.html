@@ -707,19 +707,21 @@ function repTexto(w){const T=txtRep(w),g=$("gen");g.hidden=true;$("repx")?.remov
 let URLP=null;
 async function repWeb(w){const g=$("gen"),m=$("genm");g.disabled=true;g.textContent="Preparando tu reporte…";
   let data;try{data=await makePdf(w)}catch(e){g.disabled=false;g.textContent="Generar mi reporte";m.textContent="No se pudo preparar. Intenta de nuevo.";return}
-  const T=txtRep(w),fn=`Reporte ${CFG.apodo} ${corto(w)}.pdf`,file=new File([data],fn,{type:"application/pdf"}),cel=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  const fn=`Reporte ${CFG.apodo} ${corto(w)}.pdf`,file=new File([data],fn,{type:"application/pdf"}),cel=/Android|iPhone|iPad/i.test(navigator.userAgent);
   if(URLP)URL.revokeObjectURL(URLP);URLP=URL.createObjectURL(file);
-  const su=encodeURIComponent(asunto(w)),to=CFG.correo,puede=!!(navigator.canShare&&navigator.canShare({files:[file]})),
-   mail=cel?`mailto:${to}?subject=${su}&body=${encodeURIComponent(limita(T,6000))}`:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${su}&body=${encodeURIComponent(limita(T,6000))}`;
+  const to=CFG.correo,puede=cel&&!!(navigator.canShare&&navigator.canShare({files:[file]}));
   g.hidden=true;$("repx")?.remove();
-  g.insertAdjacentHTML("afterend",`<div id="repx"><p class="msg ok">Tu reporte está listo. Elige cómo mandarlo:</p>
-   <a class="btn y" id="rmail" target="_blank" rel="noopener">Enviar por correo</a>
-   <a class="btn wa" id="rwa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-   ${puede?`<button class="btn o" id="rsh">Compartir el PDF</button>`:""}
-   <button class="btn o" id="rdl">Descargar el PDF</button><pre id="rtx" tabindex="0"></pre></div>`);
-  $("rmail").href=mail;$("rwa").href=`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(limita(T,6000))}`;
-  $("rtx").textContent=T;m.textContent="";$("rdl").onclick=()=>bajar(URLP,fn);
-  if(puede)$("rsh").onclick=async()=>{try{await navigator.share({files:[file],title:asunto(w)})}catch(e){if(e.name!=="AbortError")bajar(URLP,fn)}}}
+  /* una página no puede adjuntar archivos a un correo o chat ya elegido: el PDF sale por el menú Compartir del celular */
+  g.insertAdjacentHTML("afterend",`<div id="repx"><p class="msg ok">Tu reporte en PDF está listo.</p>
+   ${puede?`<button class="btn y" id="rsh">Enviar mi reporte en PDF</button>
+   <p class="hint" style="margin-top:10px">Elige WhatsApp y busca a tu coach, o elige Gmail y pega su correo. El PDF ya va adjunto.</p>
+   <button class="btn o" id="rcp">Copiar el correo de mi coach</button>`
+   :`<p class="hint" style="margin-top:10px">Descarga el PDF y adjúntalo en un correo a ${esc(to)}.</p>`}
+   <button class="btn ${puede?"o":"y"}" id="rdl">Descargar el PDF</button>
+   ${puede?"":`<a class="btn o" target="_blank" rel="noopener" href="${cel?`mailto:${to}?subject=${encodeURIComponent(asunto(w))}`:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(asunto(w))}`}">Abrir el correo</a>`}<pre id="rtx" hidden></pre></div>`);
+  m.textContent="";$("rdl").onclick=()=>bajar(URLP,fn);
+  if(puede){$("rcp").onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(to);ok=true}catch(e){}toast(ok?"Correo copiado":to)};
+    $("rsh").onclick=async()=>{try{await navigator.share({files:[file],title:asunto(w)})}catch(e){if(e.name!=="AbortError"){bajar(URLP,fn);toast("Se descargó el PDF: adjúntalo tú")}}}}}
 /* traspaso de lo ya anotado, de la app antigua a la nueva */
 function renderPase(){const c=$("pPase");if(!c)return;
   if(!WEB&&CFG.nueva){c.hidden=false;c.innerHTML=`<div class="ch"><h3>Tu app se cambió de dirección</h3></div><button class="btn y" id="cpd">1. Copiar mis datos</button><a class="btn o" target="_blank" rel="noopener" href="${esc(CFG.nueva)}">2. Abrir mi app nueva</a><p class="hint" style="margin-top:10px">En la app nueva, entra a Mi semana y toca Traer mis datos.</p><pre id="pdd" style="max-height:60px;overflow:auto"></pre>`;

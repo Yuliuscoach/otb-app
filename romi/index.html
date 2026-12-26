@@ -313,6 +313,7 @@ const CFG={
   apodo:"Romi",
   nombreCompleto:"Romi",
   inicio:"2026-12-28",             // lunes de la semana 1
+  siempre:true,                    // abierta desde antes de partir
   soloCelular:true,                // lo que anota queda en su celular
   semanas:9,
   peso:null,                       // se usa el que anote en "Al despertar"
@@ -398,6 +399,7 @@ const lbOf=kg=>Math.round(kg*2.2046/5)*5;
 const kgLb=v=>{const n=num(v);return n?`${fk(n)} kg (≈ ${lbOf(n)} lb)`:""};
 const kW=w=>(CFG.juntas||{})[dateOf(w,0)]||dateOf(w,0),gW=w=>Array.from({length:CFG.semanas},(_,i)=>i+1).filter(n=>kW(n)===kW(w));
 const progW=w=>PROG.semanas[kW(w)]||null;
+const FIN=()=>{if(CFG.candado)return TODAY;if(!ONLINE)return dateOf(CFG.semanas,6);let w=curWeek();while(w<CFG.semanas&&progW(w+1))w++;return dateOf(w,6)}; // último día que se puede abrir; candado:true en CFG vuelve a bloquear los días que no llegan
 const diasG=w=>gW(w).flatMap(diasW);
 const CLK={id:null,run:false,acc:0,t0:0,iv:null,ph:-1};
 let ac=null;
@@ -432,7 +434,7 @@ function verPlan(){const v=$("wplan"),pw=progW(weekOf(S.sel));if(!v||!pw)return;
 const VIEW={},OPENB={};
 const activas=x=>{const r=new Set();for(const f of ["t","kg","res","feel","sr"]){const o=x[f]||{};for(const u in o){const m=/^(\d+):/.exec(u);if(m&&o[u]&&(!Array.isArray(o[u])||o[u].some(Boolean)))r.add(+m[1])}}return [...r].sort()};
 function onItems(s){const pw=progW(weekOf(s)),x=peek(s);if(!pw)return [];return activas(x).filter(k=>pw.sesiones[k]).flatMap(k=>pw.sesiones[k].bloques.map(b=>({id:k+":"+b.id,n:b.titulo,b})))}
-function sesFrac(w,k){const pw=progW(w);if(!pw||!pw.sesiones[k])return 0;const B=pw.sesiones[k].bloques,dd=diasG(w).filter(s=>s<=TODAY).map(peek);return B.filter(b=>dd.some(x=>x.t[k+":"+b.id])).length/B.length}
+function sesFrac(w,k){const pw=progW(w);if(!pw||!pw.sesiones[k])return 0;const B=pw.sesiones[k].bloques,dd=diasG(w).filter(s=>s<=FIN()).map(peek);return B.filter(b=>dd.some(x=>x.t[k+":"+b.id])).length/B.length}
 function onlineTr(w){const pw=progW(w);if(!pw||!pw.sesiones.length)return null;return pw.sesiones.reduce((a,_,k)=>a+sesFrac(w,k),0)/pw.sesiones.length}
 function prevVal(s,k,id,field){const w=weekOf(s);for(let pw=w-1;pw>=1;pw--){if(kW(pw)===kW(w))continue;for(const d of diasW(pw)){const x=peek(d);if(x[field]&&x[field][k+":"+id])return x[field][k+":"+id]}}return ""}
 const partes=z=>{const [a,...b]=z.nombre.split(" · ");return [a,b.join(" · ")||a]};
@@ -486,7 +488,7 @@ function renderOnline(s){
   const pb=$("wpdf");if(pb)pb.onclick=()=>dlFile(pw.pdf,`Planificacion ${CFG.apodo} ${pw.titulo||""}.pdf`);
   avance(s,k)}
 /* actualiza lo que cambia sin volver a dibujar: no corta el reloj ni lo que está escribiendo */
-function avance(s,k){const w=weekOf(s),pw=progW(w),B=pw.sesiones[k].bloques,x=peek(s),dd=diasG(w).filter(q=>q<=TODAY).map(peek),
+function avance(s,k){const w=weekOf(s),pw=progW(w),B=pw.sesiones[k].bloques,x=peek(s),dd=diasG(w).filter(q=>q<=FIN()).map(peek),
   n=B.filter(b=>dd.some(y=>y.t[k+":"+b.id])).length,[zn]=partes(pw.sesiones[k]),fin=n===B.length;
   $("prb").style.width=Math.round(n/B.length*100)+"%";$("prt").textContent=fin?`${zn} listo ✓`:`${n} de ${B.length} partes listas`;
   
@@ -592,16 +594,16 @@ function renderTop(){
   const maxW=Math.max(cw,TODAY<DESDE?1:cw);
   $("weeks").innerHTML=Array.from({length:maxW},(_,i)=>i+1).map(n=>`<button class="chip" data-w="${n}" aria-pressed="${n===w}">Semana ${n}</button>`).join("");
   {const L=tira(S.sel),a=parse(L[0]),b=parse(L[6]);$("wrange").textContent=a.getMonth()===b.getMonth()?`${a.getDate()} al ${b.getDate()} de ${MESL[b.getMonth()]}`:`${dlabel(L[0])} al ${dlabel(L[6])}`}
-  $("wprev").disabled=tira(S.sel)[0]<=DESDE;$("wnext").disabled=tira(S.sel)[6]>=TODAY;
-  $("days").innerHTML=tira(S.sel).map(s=>{const i=dowOf(s)-1,fut=s>TODAY||s<DESDE,p=pct(s).tot,pl=CFG.dias[i+1];
+  $("wprev").disabled=tira(S.sel)[0]<=DESDE;$("wnext").disabled=tira(S.sel)[6]>=FIN();
+  $("days").innerHTML=tira(S.sel).map(s=>{const i=dowOf(s)-1,fut=s>FIN()||s<DESDE,p=pct(s).tot,pl=CFG.dias[i+1];
     return `<button class="dy ${fut?"fut":cls(p)}" data-s="${s}"${fut?" disabled":""} aria-pressed="${s===S.sel}" aria-label="${DOW[i]} ${dlabel(s)}"><small>${DOW[i]}</small><b>${parse(s).getDate()}</b></button>`}).join("");
 }
 /* ---- render: día ---- */
 function renderDay(){
   const CARDS=["cAm","cTrain","cProt","cEst","cMov","cNota"];
-  if(S.sel>TODAY){CARDS.forEach(id=>$(id).hidden=true);$("ban").innerHTML=`<div class="bt"><h2>🔒 Se habilita el ${dlabel(S.sel)}</h2></div><p class="hint" style="margin-top:6px;text-align:center">Lo que toca ese día lo ves cuando llegue.</p>`;$("cProt").hidden=false;$("cProt").innerHTML=`<p class="hint" style="margin:0;text-align:center">🔒 Tus alimentos se habilitan el ${dlabel(S.sel)}.</p>`;return}
+  if(S.sel>FIN()){CARDS.forEach(id=>$(id).hidden=true);$("ban").innerHTML=`<div class="bt"><h2>🔒 Se habilita el ${dlabel(S.sel)}</h2></div><p class="hint" style="margin-top:6px;text-align:center">Lo que toca ese día lo ves cuando llegue.</p>`;$("cProt").hidden=false;$("cProt").innerHTML=`<p class="hint" style="margin:0;text-align:center">🔒 Tus alimentos se habilitan el ${dlabel(S.sel)}.</p>`;return}
   CARDS.forEach(id=>$(id).hidden=false);
-  const s=S.sel,p=pct(s),pl=CFG.dias[dowOf(s)],x=peek(s),w=weekOf(s),fut=s>TODAY;
+  const s=S.sel,p=pct(s),pl=CFG.dias[dowOf(s)],x=peek(s),w=weekOf(s),fut=s>FIN();
   $("ban").innerHTML=banHtml(p,fut);
   const L=ONLINE?[]:items(s);
   $("cTrain").hidden=!L.length;
@@ -735,7 +737,7 @@ let DL=null;
 const WEB=/\.github\.io$|^localhost$/.test(location.hostname); // app web propia: ahí sí se descargan y comparten archivos
 const envTxt=w=>{const e=(S.env||{})[w],d=dateOf(w,6);return e&&e>=d?`Enviado a tu coach el ${dlong(e)}.`:(e?`Último envío: ${dlong(e)}. `:"")+`Mándalo el domingo ${dlong(d)}.`};
 const asunto=w=>`${VER?"PRUEBA · ":""}Reporte ${CFG.apodo} · ${(progW(w)||{}).titulo||"semana "+nSem(w)} · ${corto(w)}`;
-function renderRep(w){$("pRep").hidden=TODAY<DESDE;
+function renderRep(w){$("pRep").hidden=TODAY<DESDE||ini(w)>TODAY;
   const mail=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CFG.correo)}&su=${encodeURIComponent(asunto(w))}&body=${encodeURIComponent("Hola coach, te mando mi reporte de la semana "+corto(w)+". Va adjunto el PDF 👊")}`;
   $("pRep").innerHTML=`<div class="ch"><h3><span class="ok1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>Tu reporte semanal<small>${corto(w).replace("del","Del")}. ${envTxt(w)}</small></h3></div>
    <button class="btn y" id="gen">Generar mi reporte</button>
@@ -874,7 +876,7 @@ const goW=w=>{const s=diasW(w).find(s=>s===TODAY)||ini(w);S.sel=s;saveUi();all()
 const mueve=n=>{const L=tira(ds(add(parse(S.sel),n*7)));S.sel=L.includes(TODAY)?TODAY:L[0]<DESDE?DESDE:L[0];saveUi();all()};
 $("wprev").onclick=()=>mueve(-1);$("wnext").onclick=()=>mueve(1);
 $("weeks").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const w=+b.dataset.w,s=diasW(w).find(s=>s===TODAY)||ini(w);S.sel=s;save();all()};
-$("days").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||b.dataset.s>TODAY||b.dataset.s<DESDE)return;S.sel=b.dataset.s;saveUi();renderTop();renderDay()};
+$("days").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||b.dataset.s>FIN()||b.dataset.s<DESDE)return;S.sel=b.dataset.s;saveUi();renderTop();renderDay()};
 $("cTrain").onclick=e=>{if(ONLINE&&onlineCardClick(e))return;const b=e.target.closest("[data-t]");if(!b)return;const x=D(S.sel);x.t[b.dataset.t]=!x.t[b.dataset.t];save();b.setAttribute("aria-pressed",!!x.t[b.dataset.t]);
   const L=items(S.sel),n=L.filter(i=>x.t[i.id]).length;$("cTrain").querySelector(".ch span").textContent=n+"/"+L.length;renderTop();renderBan();};
 $("cProt").onclick=e=>{if(e.target.closest("#otro")){const f=$("otroF");f.hidden=!f.hidden;if(!f.hidden)$("otroN").focus();return}

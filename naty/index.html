@@ -282,13 +282,15 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .card.clave{padding:12px}.card.clave h3{margin-bottom:6px}.card.clave .meta{font-size:13px;margin-bottom:6px}
 .amr label{font-size:12px}#cMov .amr{margin-top:4px;gap:6px}#cMov .amr input{height:38px;border-radius:12px}#cMov .msg{margin-top:8px;padding:8px 10px;font-size:13px}#cMov .msg:empty{display:none}
 #cTrain:not(.flat) .ch{padding-bottom:10px}
-.ests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ests button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);text-align:left;font-size:14px;font-weight:600;line-height:1.2;cursor:pointer}.ests small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.ests{display:grid;gap:6px;text-align:left}.esr{display:grid;grid-template-columns:minmax(0,1fr) 40px 84px;gap:6px;align-items:stretch}.ests button,.esv{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+.esk{display:flex;align-items:center;gap:8px;padding:6px 8px;text-align:left;font-size:14px;font-weight:600;line-height:1.2}.esk span{text-wrap:balance}.esk small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--mut)}
+.esv{display:grid;place-items:center}.ests .esv svg{width:20px;height:20px;fill:#ff3b3b}.esc{padding:0;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.ests .esc.p{background:var(--ye);color:#141217;border-color:var(--ye)}
 .ests i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center}.ests svg{width:13px;height:13px;fill:none;stroke:transparent;stroke-width:3.5}.ests [aria-pressed=true]{background:rgba(43,212,138,.16);border-color:var(--ok)}.ests [aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}.ests [aria-pressed=true] svg{stroke:#0b2a1c}
 .esm{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;margin-top:8px;text-align:left}.esm label{font-size:14px;color:var(--mut)}.esm input{height:38px;border-radius:12px;text-align:center;font-weight:700}#cEst .msg{margin-top:8px;padding:8px 10px;font-size:13px}#cEst .msg:empty{display:none}
 #cTrain .it .f label{font-size:16px;font-weight:600;color:var(--ink);line-height:1.3;margin:12px 0 6px}#cTrain .it .f .m2 label{font-size:13px;font-weight:400;color:var(--mut);margin:0 0 4px}
 .vale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.vale span{display:flex;justify-content:space-between;gap:6px;background:var(--card2);border-radius:10px;padding:7px 10px;font-size:13px}.vale b{color:var(--ye)}
 .dr{grid-template-columns:50px repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px}.dh{font-size:11px;padding:2px 5px;letter-spacing:-.02em}.df span:first-child{font-size:12px;letter-spacing:-.02em}
-@media(max-width:345px){#pWeek{padding:12px 6px}.dt .dr{padding-left:3px;padding-right:3px;grid-template-columns:46px repeat(5,minmax(0,1fr));gap:1px;font-size:12px}.dt .dh span{letter-spacing:-.05em}.df span:first-child{font-size:11px;letter-spacing:-.05em}.vale span{padding:7px 6px;font-size:12px}}
+@media(max-width:345px){.esr{grid-template-columns:minmax(0,1fr) 36px 72px;gap:4px}.esk{font-size:13px;padding:6px;gap:6px}.esc{font-size:13px!important}#pWeek{padding:12px 6px}.dt .dr{padding-left:3px;padding-right:3px;grid-template-columns:46px repeat(5,minmax(0,1fr));gap:1px;font-size:12px}.dt .dh span{letter-spacing:-.05em}.df span:first-child{font-size:11px;letter-spacing:-.05em}.vale span{padding:7px 6px;font-size:12px}}
 /* reporte: lo más importante del domingo */
 #pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -530,8 +532,10 @@ const ptotG=x=>(x.f||[]).reduce((a,i)=>a+(CFG.comidas[i]?gOf(CFG.comidas[i]):0),
 const ptot=x=>ptotG(x)/PG;
 function pesoDe(s){let k=null;Object.keys(S.d).sort().forEach(d=>{if(d<=s){const p=num(((S.d[d]||{}).am||{}).peso);if(p)k=p}});return k||CFG.peso||null}
 function metaG(s){const p=pesoDe(s);return (p?Math.max(1,Math.round(p*(CFG.gxkg||2)/PG)):CFG.palmas)*PG} // meta en palmas enteras según el peso
-const ESTIRA={min:20,todos:CFG.estira||[["Pierna derecha",5],["Pierna izquierda",5],["Brazos",5],["Cuerpo completo",5]],dias:{}}; // dias: 1=lunes ... 7=domingo; si un día no tiene lista propia usa "todos"
-const estDe=s=>ESTIRA.dias[dowOf(s)]||ESTIRA.todos,minEs=x=>num(x.es)||0,metaP=s=>s<ES0?8000:CFG.pasos;
+const ESTI_A=[["Paloma izquierda",5,"Pierna izquierda adelante","estiramiento de paloma"],["Paloma derecha",5,"Pierna derecha adelante","estiramiento de paloma"],["Cactus izquierda",5,"Brazo izquierdo en cactus","estiramiento cactus de pecho"],["Cactus derecha",5,"Brazo derecho en cactus","estiramiento cactus de pecho"]],
+  ESTI_B=[["Cuádriceps izquierdo",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["Cuádriceps derecho",5,"Talón al glúteo","estiramiento de cuádriceps talón a glúteo"],["En el piso, alejando manos",5,"Te sientas y llevas las manos lejos","estiramiento sentado en el piso manos adelante"],["Niño en altura",5,"Posición de niño, manos en altura","estiramiento posición de niño con manos elevadas"]];
+const ESTIRA={min:20,dias:CFG.estira||{1:ESTI_A,2:ESTI_B,3:ESTI_A,4:ESTI_B,5:ESTI_A,6:ESTI_B,7:ESTI_A}}; // 1=lunes ... 7=domingo; [nombre, minutos, detalle, búsqueda del video]
+const estDe=s=>ESTIRA.dias[dowOf(s)],minEs=x=>num(x.es)||0,metaP=s=>s<ES0?8000:CFG.pasos;
 const VALE={tr:50,pr:30,mv:10,es:10},ES0="2026-12-28"; // cuánto vale cada cosa; el estiramiento cuenta desde ES0
 const q4=v=>Math.round(v*4)/4;
 function pct(s){
@@ -643,17 +647,32 @@ function renderProtCard(){
    <div id="otroF" hidden style="margin-top:8px"><input id="otroN" aria-label="Qué comiste" placeholder="¿Qué comiste? Ej: pato, salmón, tofu" maxlength="60" autocomplete="off"><div class="feel" style="margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))">${[[.25,"+¼"],[.5,"+½"],[.75,"+¾"],[1,"+1"]].map(o=>`<button data-ov="${o[0]}">${o[1]} palma</button>`).join("")}</div></div>
    <div>${(x.f||[]).map((i,j)=>CFG.comidas[i]?`<div class="fl"><span>${esc(CFG.comidas[i][0])} <b style="color:var(--ye)">${Math.round(gOf(CFG.comidas[i]))}&nbsp;g</b></span><button data-rm="${j}" aria-label="Quitar">✕</button></div>`:"").join("")}${(x.fx||[]).map((o,j)=>`<div class="fl"><span>${esc(o.n)} <b style="color:var(--ye)">${Math.round(o.g!=null?o.g:o.v*PG)}&nbsp;g</b></span><button data-rx="${j}" aria-label="Quitar">✕</button></div>`).join("")}</div>`;
 }
+/* reloj del estiramiento: uno a la vez; al llegar a cero suena y suma solo */
+const EC={k:null,run:false,left:0,end:0,iv:null,wl:null};
+const ecTxt=(s,i)=>EC.k===s+":"+i?(EC.run?"⏸ ":"▶ ")+mmss(EC.run?EC.end-Date.now():EC.left):"▶ "+mmss(estDe(s)[i][1]*6e4);
+async function ecLuz(on){try{if(on){if(!EC.wl&&navigator.wakeLock){const l=await navigator.wakeLock.request("screen");if(EC.run)EC.wl=l;else l.release()}}else if(EC.wl){const l=EC.wl;EC.wl=null;l.release()}}catch(e){}} // pantalla encendida mientras corre
+function ecPinta(){const s=S.sel;document.querySelectorAll("#cEst [data-ec]").forEach(b=>{b.textContent=ecTxt(s,+b.dataset.ec);b.classList.toggle("p",EC.run&&EC.k===s+":"+b.dataset.ec)})}
+function ecStop(borra){clearInterval(EC.iv);if(EC.run)EC.left=Math.max(0,EC.end-Date.now());EC.run=false;if(borra)EC.k=null;ecLuz(false);ecPinta()}
+function ecTick(){if(!EC.run)return;if(Date.now()<EC.end){ecPinta();return}
+  const [s,i]=[EC.k.slice(0,10),+EC.k.slice(11)],d=D(s);ecStop(true);beep(660,.3);setTimeout(()=>beep(990,.6),400);try{navigator.vibrate&&navigator.vibrate(400)}catch(e){}
+  if(!(d.eb||[]).includes(i)){d.eb=[...(d.eb||[]),i];d.es=String(minEs(d)+estDe(s)[i][1])}
+  save();toast("¡Listo! "+estDe(s)[i][0]+" ✓");if(S.sel===s)renderEst();renderTop();renderBan()}
+function ecGo(s,i){const k=s+":"+i;if(EC.k===k&&EC.run){ecStop();return}
+  if(EC.k!==k){ecStop(true);EC.k=k;EC.left=estDe(s)[i][1]*6e4}
+  beep(880,.15);EC.run=true;EC.end=Date.now()+EC.left;clearInterval(EC.iv);EC.iv=setInterval(ecTick,250);ecLuz(true);ecPinta()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&EC.run){EC.wl=null;ecTick();if(EC.run)ecLuz(true)}});
 function renderEst(){
   const x=peek(S.sel);$("cEst").hidden=S.sel<ES0;$("cEst").className="card clave";
   const s=S.sel;
   $("cEst").innerHTML=`<h3>🧘 Estiramiento</h3><p class="meta">Meta: <b>${ESTIRA.min} minutos</b>, idealmente antes de dormir</p>
-   <div class="ests">${estDe(s).map((q,i)=>`<button data-es="${i}" aria-pressed="${(x.eb||[]).includes(i)}"><i>${chk}</i><span>${esc(q[0])}<small>${q[1]} min</small></span></button>`).join("")}</div>
+   <div class="ests">${estDe(s).map((q,i)=>`<div class="esr"><button class="esk" data-es="${i}" aria-pressed="${(x.eb||[]).includes(i)}"><i>${chk}</i><span>${esc(q[0])}<small>${esc(q[2])}</small></span></button><a class="esv" href="${vurl(q[3])}" target="_blank" rel="noopener" aria-label="Video de ${esc(q[0])}">${play}</a><button class="esc" data-ec="${i}" aria-label="Reloj de ${esc(q[0])}">${ecTxt(s,i)}</button></div>`).join("")}</div>
    <div class="esm"><label for="es">Minutos que hiciste</label><input id="es" inputmode="numeric" placeholder="0" autocomplete="off"></div><p class="msg" id="esh"></p>`;
   const e=$("es"),upd=()=>{const m=minEs(peek(s)),h=$("esh"),f=ESTIRA.min-m;h.className="msg"+(f<=0?" ok":"");h.textContent=f<=0?"¡Meta cumplida! 💪":m?`Llevas ${Math.round(m/ESTIRA.min*100)}% · te faltan ${f} minutos`.replace("faltan 1 minutos","falta 1 minuto"):""};
   e.value=x.es||"";upd();
   const fin=()=>{save();upd();renderTop();renderBan()};
   e.oninput=()=>{D(s).es=e.value.replace(/\D/g,"").slice(0,3);fin()};
-  $("cEst").querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{const d=D(s),i=+b.dataset.es,on=!(d.eb||[]).includes(i),m=estDe(s)[i][1];d.eb=on?[...(d.eb||[]),i]:d.eb.filter(k=>k!==i);d.es=String(Math.max(0,minEs(d)+(on?m:-m))||"");b.setAttribute("aria-pressed",on);e.value=d.es;fin()});
+  $("cEst").querySelectorAll("[data-ec]").forEach(b=>{b.classList.toggle("p",EC.run&&EC.k===s+":"+b.dataset.ec);b.onclick=()=>ecGo(s,+b.dataset.ec)});
+  $("cEst").querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{if(EC.k===s+":"+b.dataset.es)ecStop(true);const d=D(s),i=+b.dataset.es,on=!(d.eb||[]).includes(i),m=estDe(s)[i][1];d.eb=on?[...(d.eb||[]),i]:d.eb.filter(k=>k!==i);d.es=String(Math.max(0,minEs(d)+(on?m:-m))||"");b.setAttribute("aria-pressed",on);e.value=d.es;fin()});
 }
 function renderMov(){
   const s=S.sel,x=peek(s),p=pct(s),pm=CFG.pasos/CFG.minutos,mm=CFG.minutos;

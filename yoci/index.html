@@ -329,7 +329,8 @@ const CFG={
   apodo:"Yoci",
   nombreCompleto:"Yoci",
   inicio:"2026-12-28",             // lunes de la semana 1
-  abre:"2026-12-28",               // cerrada hasta este día
+  previa:true,                     // antes de partir se ve abierta la semana 1 completa
+  candado:true,                    // se abre un día a la vez; los anteriores quedan abiertos
   siempre:true,                    // abierta desde antes de partir
   soloCelular:true,                // lo que anota queda en su celular
   semanas:9,
@@ -418,7 +419,7 @@ const lbOf=kg=>Math.round(kg*2.2046/5)*5;
 const kgLb=v=>{const n=num(v);return n?`${fk(n)} kg (≈ ${lbOf(n)} lb)`:""};
 const kW=w=>(CFG.juntas||{})[dateOf(w,0)]||dateOf(w,0),gW=w=>Array.from({length:CFG.semanas},(_,i)=>i+1).filter(n=>kW(n)===kW(w));
 const progW=w=>PROG.semanas[kW(w)]||null;
-const FIN=()=>{if(CFG.candado)return TODAY;if(!ONLINE)return dateOf(CFG.semanas,6);let w=curWeek();while(w<CFG.semanas&&progW(w+1))w++;return dateOf(w,6)}; // último día que se puede abrir; candado:true en CFG vuelve a bloquear los días que no llegan
+const FIN=()=>{if(CFG.previa&&!VER&&ds(new Date())<CFG.inicio)return dateOf(1,6);if(CFG.candado)return TODAY;if(!ONLINE)return dateOf(CFG.semanas,6);let w=curWeek();while(w<CFG.semanas&&progW(w+1))w++;return dateOf(w,6)}; // último día que se puede abrir; candado:true en CFG vuelve a bloquear los días que no llegan
 const diasG=w=>gW(w).flatMap(diasW);
 const CLK={id:null,run:false,acc:0,t0:0,iv:null,ph:-1};
 let ac=null;

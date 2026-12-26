@@ -291,6 +291,7 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 .vale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.vale span{display:flex;justify-content:space-between;gap:6px;background:var(--card2);border-radius:10px;padding:7px 10px;font-size:13px}.vale b{color:var(--ye)}
 .dr{grid-template-columns:50px repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px}.dh{font-size:11px;padding:2px 5px;letter-spacing:-.02em}.df span:first-child{font-size:12px;letter-spacing:-.02em}
 @media(max-width:345px){.esr{grid-template-columns:minmax(0,1fr) 28px 56px 28px;gap:3px}.esk{font-size:12px!important;padding:6px 4px!important;gap:4px!important;letter-spacing:-.04em}.esc{font-size:11.5px!important}.ests .esk i{width:18px;height:18px}.mvr{grid-template-columns:minmax(0,1fr) 58px 104px;gap:5px}.mvr label{font-size:13px}.esc{font-size:13px!important}#pWeek{padding:12px 6px}.dt .dr{padding-left:3px;padding-right:3px;grid-template-columns:46px repeat(5,minmax(0,1fr));gap:1px;font-size:12px}.dt .dh span{letter-spacing:-.05em}.df span:first-child{font-size:11px;letter-spacing:-.05em}.vale span{padding:7px 6px;font-size:12px}}
+.ban .bt{flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap}.ban .big{font-size:28px}@media(max-width:380px){.ban h2{font-size:15px!important}.ban .big{font-size:24px}}@media(max-width:345px){.ban h2{font-size:13.5px!important}.ban .big{font-size:20px}}
 /* reporte: lo más importante del domingo */
 #pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -520,7 +521,7 @@ function onlineCardClick(e){const s=S.sel,q=v=>e.target.closest(v);let b;if(!pro
     const falta=d.t[u]&&faltan(d,k,progW(weekOf(s)).sesiones[k].bloques.find(o=>k+":"+o.id===u)).length;if(falta)OPENB[s+u]=true;save();pinta(s,u);const f=avance(s,k);if(falta)pide(s,k,u);else if(d.t[u])toast(f?"¡Sesión lista! Vas muy bien.":"Bien, sigue con la próxima parte.");return true}
   if((b=q("[data-tg]"))&&peek(s).t[b.dataset.tg]){const u=b.dataset.tg;OPENB[s+u]=!OPENB[s+u];pinta(s,u)}
   return true}
-const banHtml=(p,fut)=>`<div class="bt"><h2>${fut?"Este día aún no llega":"Tu cumplimiento del día"}</h2><div class="big">${P(p.tot)}</div></div>
+const banHtml=(p,fut)=>`<div class="bt"><h2>${fut?"Este día aún no llega":(VER||S.sel===TODAY?"Tu cumplimiento de hoy es":"Tu cumplimiento de ese día es")}</h2><div class="big">${P(p.tot)}</div></div>
    <div class="bars">${AREAS.map(a=>`<div class="bar"><span>${a[1]}</span><div><i style="width:${Math.round((p[a[0]]||0)*100)}%;--c:${a[0]==="tr"?"var(--vi2)":a[2]}"></i></div><b>${P(p[a[0]])}</b></div>`).join("")}</div>`;
 function renderBan(){$("ban").innerHTML=banHtml(pct(S.sel))}
 function onlinePdf(doc,w,yy,C,col,M,W){let y=yy;
@@ -689,7 +690,7 @@ function renderMov(){
   $("cMov").className="card clave";
   $("cMov").innerHTML=`<h3><label for="pasos">👟 Pasos</label></h3><p class="meta">Meta: <b>${metaP(s).toLocaleString("es-CL")} pasos</b></p>
    <input id="pasos" class="mvp" inputmode="numeric" placeholder="0" autocomplete="off">
-   <p class="meta mvn">Lo del WOD también suma. Si tu reloj ya lo contó, no lo anotes.</p>
+   <p class="meta mvn">El WOD también suma</p>
    ${EXTRA.map(q=>`<div class="mvr"><label for="${q[0]}">${q[1]}<small id="mv_${q[0]}"></small></label><input id="${q[0]}" inputmode="numeric" placeholder="0" autocomplete="off"><div class="mvu">${[["m","metros"],["min","min"]].map(u=>`<button data-mu="${q[0]}" data-uv="${u[0]}" aria-label="${q[1]}: en ${u[0]==="m"?"metros":"minutos"}">${u[1]}</button>`).join("")}</div></div>`).join("")}<p class="msg" id="mvh"></p>`;
   const upd=()=>{const y=peek(s),q=pct(s),e=$("mvh"),fp=Math.max(0,metaP(s)-q.eq);
     EXTRA.forEach(k=>{const n=pasE(y,k);$("mv_"+k[0]).textContent=n?`+ ${n.toLocaleString("es-CL")} pasos`:""});

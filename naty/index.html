@@ -280,6 +280,7 @@ const CFG={
   desde:"2026-12-25",              // primer día habilitado (antes de esto no cuenta)
   sem0:0,                          // el lunes 28 dic es la semana 1, igual que el resto
   aviso:["2027-01-03","Tienes hasta el domingo 3 de enero para completarlas."],
+  siempre:true,                    // sin candado
   soloCelular:true,                // se comparte con permiso de ver: todo queda en su celular
   semanas:9,
   rm:{},
@@ -304,7 +305,8 @@ const LIFT={sentadilla:["Sentadilla",10],muerto:["Peso muerto",10],banca:["Press
 const W531=[[[.65,5],[.75,5],[.85,5,1]],[[.70,3],[.80,3],[.90,3,1]],[[.75,5],[.85,3],[.95,1,1]],[[.40,5],[.50,5],[.60,5]]];
 const WNAME=["Semana de 5","Semana de 3","Semana 5/3/1","Descarga"];
 const DOW=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
-const K="otb-atleta-"+CFG.id;
+const VER=location.search==="?ver"; // vista de prueba del coach: semana 1 abierta, guarda aparte
+const K="otb-atleta-"+CFG.id+(VER?"-prueba":"");
 const S={tab:"hoy",sel:null,d:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
 S.d=S.d&&typeof S.d==="object"?S.d:{};
@@ -318,7 +320,7 @@ const pad=n=>String(n).padStart(2,"0");
 const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const T0=parse(CFG.inicio),TODAY=ds(new Date(Date.now()-4*36e5)); // el día se cierra a las 4 AM del día siguiente
+const T0=parse(CFG.inicio),HOY=()=>{const r=ds(new Date(Date.now()-4*36e5));return VER?ds(add(T0,6)):CFG.siempre&&r<(CFG.desde||CFG.inicio)?CFG.inicio:r},TODAY=HOY(); // el día se cierra a las 4 AM; "siempre" = abierta aunque no haya partido la semana
 const DESDE=CFG.desde||CFG.inicio,ini=w=>w===1?DESDE:dateOf(w,0),diasW=w=>{const r=[];for(let d=ini(w),f=dateOf(w,6);d<=f;d=ds(add(parse(d),1)))r.push(d);return r},lunDe=s=>ds(add(parse(s),1-dowOf(s))),tira=s=>{const l=parse(lunDe(s));return [0,1,2,3,4,5,6].map(i=>ds(add(l,i)))},nSem=w=>w-(CFG.sem0||0);
 const dateOf=(w,i)=>ds(add(T0,(w-1)*7+i));
 const curWeek=()=>Math.max(1,Math.min(CFG.semanas,Math.floor((parse(TODAY)-T0)/864e5/7)+1));
@@ -334,6 +336,7 @@ const peek=k=>S.d[k]||{t:{},f:[],pasos:"",min:"",reps:"",nota:""};
 if(S.fv!==2){const M=[0,2,4,7,8,9,6,10,11,12,13,14,16,15,17,18];Object.values(S.d).forEach(x=>{if(Array.isArray(x.f))x.f=x.f.map(n=>M[n]).filter(n=>n!=null)});S.fv=2;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 S.sel=null;S.tab="hoy";if(!S.sel){const w=curWeek();S.sel=TODAY>=DESDE&&TODAY<=dateOf(CFG.semanas,6)?TODAY:ini(w)}
 if((S.sel>TODAY||S.sel<DESDE)&&TODAY>=DESDE)S.sel=TODAY;
+if(VER)S.sel=DESDE;
 const weekOf=s=>Math.max(1,Math.min(CFG.semanas,Math.floor((parse(s)-T0)/864e5/7)+1));
 const dowOf=s=>(parse(s).getDay()+6)%7+1;
 
@@ -668,7 +671,7 @@ function e1rm(l,w){const m=liftMap().find(q=>q.lift===l);if(!m)return null;const
 /* ---- reporte ---- */
 let DL=null;
 const WEB=/\.github\.io$|^localhost$/.test(location.hostname); // app web propia: ahí sí se descargan y comparten archivos
-const asunto=w=>`Reporte ${CFG.apodo} · ${(progW(w)||{}).titulo||"semana "+nSem(w)} · ${corto(w)}`;
+const asunto=w=>`${VER?"PRUEBA · ":""}Reporte ${CFG.apodo} · ${(progW(w)||{}).titulo||"semana "+nSem(w)} · ${corto(w)}`;
 function renderRep(w){
   const mail=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CFG.correo)}&su=${encodeURIComponent(asunto(w))}&body=${encodeURIComponent("Hola coach, te mando mi reporte de la semana "+corto(w)+". Va adjunto el PDF 👊")}`;
   $("pRep").innerHTML=`<div class="ch"><h3>Tu reporte semanal<small>${corto(w).replace("del","Del")}. Mándalo el domingo ${dlong(dateOf(w,6))}.</small></h3></div>
@@ -824,7 +827,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rest]");if
   b.dataset.lab=b.dataset.lab||b.textContent;const end=Date.now()+(+b.dataset.rest)*1000;RS.b=b;b.classList.add("p");beep(880,.12);
   const t=()=>{const l=end-Date.now();if(l<=0){restStop();beep(990,.4);setTimeout(()=>beep(990,.4),350);toast("¡A la siguiente!");return}b.textContent="⏱ "+mmss(l)+" · tocar para parar"};t();RS.iv=setInterval(t,250)},true);
 all();renderPase();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ds(new Date(Date.now()-4*36e5))!==TODAY)location.reload()});
+if(VER)document.querySelector(".hero").insertAdjacentHTML("beforebegin",`<p class="msg" style="margin:0 0 8px">Vista de prueba: lo que marques aquí no cuenta.</p>`);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&HOY()!==TODAY)location.reload()});
 if(ONLINE)(CFG.cifrado?abre("programa.json").then(b=>JSON.parse(new TextDecoder().decode(b))):fetch("programa.json",{cache:"no-store"}).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.semanas){PROG=j;all()}}).catch(()=>{});
 (async()=>{try{if(window.claude&&typeof window.claude.use==="function")DL=await window.claude.use("downloads")}catch(e){}if(DL){const b=$("wpdf");if(b)b.textContent="Descargar tu semana en PDF"}})();
 (async()=>{

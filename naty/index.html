@@ -290,10 +290,11 @@ const CFG={
   pasos:8000,
   minutos:60,
   comidas:[["Pollo (palma)",1],["Pavo (palma)",1],["Vacuno (palma)",1],["Cerdo (palma)",1],["Pescado (palma)",1],["Marisco (palma)",0.75],["Carne molida (palma)",1],["Atún (1 lata)",1],["Whey protein (1 scoop)",1],["Huevos (2 unidades)",0.5],["Yogur proteico",0.75],["Yogur normal",0.25],["Legumbres (1 plato)",0.5],["Queso (2 láminas)",0.25],["Quesillo (2 láminas)",0.25],["Leche (1 vaso)",0.25],["Leche proteica (1 vaso)",0.5],["Jamón de pavo (3 láminas)",0.25],["Tofu (palma)",0.5],["Soya (palma)",0.5]],
-  whatsapp:"56935093666",
-  correo:"jmunmac@gmail.com",
+  whatsapp:"",
+  correo:"",         // no hace falta: el envío va directo por "envio"
   pdfs:{},
   envio:"https://script.google.com/macros/s/AKfycbwr_Sb3BYeo7Yh0KuRI6qa6VMWligME2R-32oTJfjz-ZpyTKQa3HSkSxbBBMmy1m70_/exec",         // dirección del envío automático (Apps Script del coach); vacía = se comparte a mano
+  pase:true,       // muestra "Traer mis datos" (venía de la app antigua)
   nueva:""         // dirección de la app web; al llenarla, esta página avisa y ofrece copiar los datos
 };
 /* ======================================================================================= */
@@ -385,7 +386,11 @@ const clockHtml=(id,r)=>{CLKDEF[id]=r;return `<div class="clock"><div class="tim
 const exRows=(items,vid)=>`<div class="sets">${items.map(r=>`<div class="set" style="grid-template-columns:auto minmax(0,1fr);align-items:start"><b style="min-width:48px;white-space:nowrap">${esc(r[0])}</b><span style="color:var(--ink)">${esc(r[1])}${r[2]?`<br><small style="color:var(--mut)">${esc(r[2])}</small>`:""}${vid?`<br><a href="${vurl(r[3]||r[1])}" target="_blank" rel="noopener">▶ Video</a>`:""}</span></div>`).join("")}</div>`;
 const restBtn=(sec,lab)=>sec?`<button class="btn2 rest" data-rest="${sec}">⏱ ${lab||"Descanso"} ${mmss(sec*1000).replace(/^0/,"")}</button>`:"";
 function bajar(url,fn){const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove()}
-async function dlFile(f,fn){if(WEB){bajar(f,fn);return}
+const LLAVE=()=>{let k=location.hash.slice(1);try{if(/^[\w-]{22}$/.test(k))localStorage.setItem(K+"-llave",k);else k=localStorage.getItem(K+"-llave")||""}catch(e){}return /^[\w-]{22}$/.test(k)?k:""};
+async function abre(f){const b=Uint8Array.from(atob(LLAVE().replace(/-/g,"+").replace(/_/g,"/")+"=="),c=>c.charCodeAt(0)),q=await fetch(f+".enc",{cache:"no-store"});if(!q.ok)throw 0;
+  const d=new Uint8Array(await q.arrayBuffer()),k=await crypto.subtle.importKey("raw",b,"AES-GCM",false,["decrypt"]);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12)))}
+async function dlFile(f,fn){if(CFG.cifrado){try{const u=URL.createObjectURL(new Blob([await abre(f)],{type:"application/pdf"}));bajar(u,fn);setTimeout(()=>URL.revokeObjectURL(u),6e4)}catch(e){toast("No se pudo descargar. Revisa tu internet.")}return}
+  if(WEB){bajar(f,fn);return}
   if(!DL){verPlan();return}
   try{const r=await fetch(f);if(!r.ok)throw 0;const r2=await DL.save({filename:fn,data:new Uint8Array(await r.arrayBuffer())});if(r2&&r2.status==="saved")toast("Listo, se descargó.")}catch(e){if(!(e&&e.code==="declined"))verPlan()}}
 /* Con el link compartido no se pueden bajar archivos: la planificación se ve aquí mismo, hoja por hoja */
@@ -405,8 +410,8 @@ const vid=n=>`<a class="vid" href="${vurl(n)}" target="_blank" rel="noopener" ar
 const slug=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"").trim().replace(/ +/g,"-");
 const conPeso=b=>(b.items||[]).filter(q=>q[4]!=null).map(q=>[b.id+":"+slug(q[1]),q[1],q[4]]);
 const cargasDe=b=>b.tipo==="fuerza"?[[b.id,b.ejercicio||b.titulo],...conPeso(b)]:conPeso(b);
-const faltan=(x,k,b)=>cargasDe(b).filter(c=>!num((x.kg||{})[k+":"+c[0]]));
-const fila=(q,v,u,pv)=>{const c=q[4]!=null,id=c?`${u}:${slug(q[1])}`:"";return `<div class="ex${c?" ck":""}"><span class="r${String(q[0]).length>4?" chi":""}">${esc(q[0])}</span><div class="nm">${esc(q[1])}${q[2]?`<small>${esc(q[2])}</small>`:""}${c&&q[4]?`<small class="ind">Hoy: ${esc(q[4])}</small>`:""}${v?vid(q[3]||q[1]):""}</div>${c?`<label class="kl">Kilos<input id="kg_${id}" data-kg="${id}" inputmode="decimal" placeholder="0" autocomplete="off">${pv?`<small>Antes ${esc(pv)}</small>`:""}</label>`:""}</div>`};
+const faltan=(x,k,b)=>cargasDe(b).filter(c=>c[2]!=="opcional"&&!num((x.kg||{})[k+":"+c[0]]));
+const fila=(q,v,u,pv)=>{const c=q[4]!=null,id=c?`${u}:${slug(q[1])}`:"";return `<div class="ex${c?" ck":""}"><span class="r${String(q[0]).length>4?" chi":""}">${esc(q[0])}</span><div class="nm">${esc(q[1])}${q[2]?`<small>${esc(q[2])}</small>`:""}${c&&q[4]?`<small class="ind">${q[4]==="opcional"?"Peso opcional":"Hoy: "+esc(q[4])}</small>`:""}${v?vid(q[3]||q[1]):""}</div>${c?`<label class="kl">Kilos<input id="kg_${id}" data-kg="${id}" inputmode="decimal" placeholder="0" autocomplete="off">${pv?`<small>Antes ${esc(pv)}</small>`:""}</label>`:""}</div>`};
 const refs=b=>b.ref?`<div class="refs" style="grid-template-columns:repeat(${b.ref.length},minmax(0,1fr))">${b.ref.map(q=>`<div><small>${esc(q[0])}</small><b>${esc(q[1])}</b>${q[2]?`<small>${esc(q[2])}</small>`:""}</div>`).join("")}</div>`:"";
 const paso=b=>b.paso||(/press/i.test(b.ejercicio)?1:/muerto/i.test(b.ejercicio)?2.5:2);
 function seriesDe(b){
@@ -420,17 +425,18 @@ function marcas(b,u,x){const L=seriesDe(b),on=(x.sr||{})[u]||[];if(!L.length)ret
 const vistaDe=s=>{if(VIEW[s]!=null)return VIEW[s];const a=activas(peek(s)),w=weekOf(s),pw=progW(w);if(a.length)return a[a.length-1];const n=pw.sesiones.findIndex((_,j)=>sesFrac(w,j)<1);return n<0?0:n};
 function renderOnline(s){
   const w=weekOf(s),pw=progW(w),x=peek(s),c=$("cTrain");c.hidden=false;CLKDEF={};
-  if(!pw){c.classList.remove("flat");c.innerHTML=`<div class="ch"><h3>Entrenamiento</h3></div><p class="rest">Tu coach está preparando tu semana. Aparece aquí el lunes.</p>`;return}
+  if(!pw){c.classList.remove("flat");c.innerHTML=`<div class="ch"><h3>Entrenamiento</h3></div><p class="rest">${CFG.cifrado&&!LLAVE()?"Abre tu app con el link completo que te mandó tu coach.":"Tu coach está preparando tu semana. Aparece aquí el lunes."}</p>`;return}
   c.classList.add("flat");
   const k=vistaDe(s),z=pw.sesiones[k],[zn,zt]=partes(z),dias=pw.sesiones.filter(q=>/^Día/.test(q.nombre)).length;
   let let_=0;
   let h=`<div class="ch"><h3>${esc(pw.titulo||"Tu semana")}<small>${dias||pw.sesiones.length} sesiones${dias&&dias<pw.sesiones.length?" y un reto":""}, el día que te acomode.</small></h3></div>`;
   if(CFG.aviso&&s<=CFG.aviso[0])h+=`<p class="hint" style="margin:4px 0 0">${esc(CFG.aviso[1])}</p>`;
+  if(pw.consejo)h+=`<p class="obj">${esc(pw.consejo)}</p>`;
   if(pw.pdf)h+=`<button class="btn2 p" id="wpdf" style="width:100%;margin-top:10px">${WEB||DL?"Descargar tu semana en PDF":"Ver tu semana completa"}</button><div id="wplan"></div>`;
   h+=`<div class="days">${pw.sesiones.map((q,j)=>{const [a,b]=partes(q),f=sesFrac(w,j);return `<button class="dc${f>=1?" done":""}${/^Día/.test(q.nombre)?"":" bonus"}" data-ses="${j}" aria-pressed="${j===k}"><small>${esc(a)}</small><strong>${esc(b)}</strong><span class="st">${f>=1?"✓ Hecho":f>0?Math.round(f*100)+"%":"Pendiente"}</span></button>`}).join("")}</div>
    <h3 class="rtt">${esc(zn)} · ${esc(zt)}</h3><div class="prog"><i id="prb"></i></div><div class="pt" id="prt"></div>`;
   h+=z.bloques.map(b=>{const u=k+":"+b.id,ok=!!x.t[u];let t=b.titulo,ex="";
-    const num_=b.id==="cal"?"•":String.fromCharCode(65+let_++);
+    const mt=/^([A-Z]\d) · (.+)$/.exec(t);if(mt)t=mt[2];const num_=mt?mt[1]:/^(cal|kine|hombro)$/.test(b.id)?"•":String.fromCharCode(65+let_++);
     if(b.tipo==="lista")ex=`${(b.items||[]).map(r=>fila(r,b.videos,u,prevVal(s,k,b.id+":"+slug(r[1]),"kg"))).join("")}${marcas(b,u,x)}${restBtn(b.descanso)}${b.pregunta?`${refs(b)}<div class="f"><label for="rs_${u}">${esc(b.pregunta)}</label><input id="rs_${u}" data-res="${u}" inputmode="numeric" placeholder="${esc(b.ejemplo||"")}" autocomplete="off"></div>`:""}`;
     if(b.tipo==="fuerza"){const pv=prevVal(s,k,b.id,"kg");
       ex=`${marcas(b,u,x)||`<div class="efr"><b>${esc(b.esquema||"")}</b></div>`}${restBtn(b.descanso)}<div class="rl">${vid(b.video||b.ejercicio||b.titulo)}</div>${refs(b)}${b.objetivo?b.objetivo.split("\n").map(q=>`<p class="obj">${esc(q)}</p>`).join(""):""}${(b.items||[]).map(r=>fila(r,true,u,prevVal(s,k,b.id+":"+slug(r[1]),"kg"))).join("")}
@@ -488,7 +494,7 @@ function onlinePdf(doc,w,yy,C,col,M,W){let y=yy;
     doc.setFont("helvetica","bold");doc.text(DOW[dowOf(s)-1]+" "+dlabel(s)+" · "+q.nombre,M,y);doc.setFont("helvetica","normal");
     const R=lineas(x,k,q),L=doc.splitTextToSize(`${q.bloques.filter(b=>x.t[k+":"+b.id]).length}/${q.bloques.length} partes`+(R.length?" · "+R.join(" · "):""),W-2*M-6);L.forEach(l=>{y+=5;doc.text(l,M+4,y)})})});
   return y}
-function lineas(x,k,q){const R=[];q.bloques.forEach(b=>{const u=k+":"+b.id,z=x.t[u];conPeso(b).forEach(c=>{const v=(x.kg||{})[k+":"+c[0]];if(v||z)R.push(`${c[1]}${b.tipo==="desafio"?" (desafío)":""}: ${v?v+" kg":"kilos sin anotar"}`)});if(b.tipo==="fuerza"&&z&&!(x.kg||{})[u])R.push(`${b.ejercicio||b.titulo}: kilos sin anotar`);const g=(x.kg||{})[u],e=(x.res||{})[u],f=(x.feel||{})[u];if(g||f)R.push(`${b.ejercicio||b.titulo}: ${[g?g+" kg":"",f].filter(Boolean).join(", ")}`);if(e)R.push(`${b.etiqueta||b.titulo}: ${e}`)});return R}
+function lineas(x,k,q){const R=[];q.bloques.forEach(b=>{const u=k+":"+b.id,z=x.t[u];conPeso(b).forEach(c=>{const v=(x.kg||{})[k+":"+c[0]];if(v||z&&c[2]!=="opcional")R.push(`${c[1]}${b.tipo==="desafio"?" (desafío)":""}: ${v?v+" kg":"kilos sin anotar"}`)});if(b.tipo==="fuerza"&&z&&!(x.kg||{})[u])R.push(`${b.ejercicio||b.titulo}: kilos sin anotar`);const g=(x.kg||{})[u],e=(x.res||{})[u],f=(x.feel||{})[u];if(g||f)R.push(`${b.ejercicio||b.titulo}: ${[g?g+" kg":"",f].filter(Boolean).join(", ")}`);if(e)R.push(`${b.etiqueta||b.titulo}: ${e}`)});return R}
 
 /* ---- porcentajes ---- */
 const PG=25; // gramos de proteína en 1 palma
@@ -571,7 +577,7 @@ function renderDay(){
         const W1=st[0].kg,a1=Math.max(45,r25(W1*.4)),a2=Math.max(a1+10,r25(W1*.6)),a3=Math.max(a2+10,r25(W1*.8)),ap=[[a1,a1>45?8:10],[a2,5],[a3,3]].filter(a=>a[0]<W1);
         ex=`<h5 class="stl">Calentamiento</h5><div class="wu">${ap.map(a=>`<span>${fk(a[0])} lb × ${a[1]}</span>`).join("")}</div>
           <h5 class="stl ef">Series efectivas</h5><div class="efs">${st.map((z,j)=>`<div class="efr${z.top?" top":""}"><span>Serie ${j+1}</span><b>${fk(z.kg)} lb × ${z.top&&!CFG.sinMax?TOPE[z.r][0]:z.r}</b></div>`).join("")}</div>${t&&!CFG.sinMax?`<div class="tope"><b>${TOPE[t.r][1]}</b><span>${TOPE[t.r][2]}</span></div>`:""}${t&&CFG.sinMax?`<p class="hint">Última serie: solo ${t.r}, sin buscar el máximo.</p>`:""}`+
-        (t?`<div class="f"><label for="${i.rk}">¿Cuántas repeticiones sacaste en la última serie?</label><input id="${i.rk}" class="rp" data-rk="${i.rk}" data-l="${i.main}" inputmode="numeric" placeholder="Ej: ${t.r+3}" autocomplete="off"></div>`:`<p class="hint">Semana de descarga: todo cómodo, sin buscar el máximo.</p>`);}
+        (t?`<div class="f"><label>¿Cómo te fue en la última serie?</label><div class="m2"><div><label for="${i.rk.replace("reps","lbs")}">Libras</label><input id="${i.rk.replace("reps","lbs")}" class="rp" data-rk="${i.rk.replace("reps","lbs")}" inputmode="numeric" placeholder="${fk(t.kg)}" autocomplete="off"></div><div><label for="${i.rk}">Repeticiones</label><input id="${i.rk}" class="rp" data-rk="${i.rk}" inputmode="numeric" placeholder="${t.r}" autocomplete="off"></div></div></div>`:`<p class="hint">Semana de descarga: todo cómodo, sin buscar el máximo.</p>`);}
       if(i.acc)ex=`<div class="sets">${i.acc.map(a=>`<div class="set" style="grid-template-columns:minmax(0,1fr) auto"><span style="color:var(--ink)">${esc(a[0])}<br><b style="font-weight:600">${esc(a[1])}</b></span><a href="${vurl(a[0])}" target="_blank" rel="noopener" style="align-self:center">▶ Video</a></div>`).join("")}</div>${restBtn(60,"Descanso")}`;
       const cm=i.id==="box"?["cw","¿Cómo te sentiste en el WOD?","Cómo te fue en el WOD"]:i.lastF?["cf","¿Cómo se sintió la fuerza?","Cómo se movió la barra"]:null;
       if(cm)ex+=`<div class="f"><label for="${cm[0]}">${cm[1]}</label><textarea id="${cm[0]}" data-c="${cm[0]}" placeholder="${cm[2]}"></textarea></div>`;
@@ -657,7 +663,7 @@ function renderProg(){
    <div class="flaco"><b>Lo mejorable:</b> ${esc(neg)}</div>`;
   renderRep(w);
 }
-function e1rm(l,w){const m=liftMap().find(q=>q.lift===l);if(!m)return null;const s=dateOf(w,m.dow-1),t=sets(l,w).find(z=>z.top),n=num(peek(s)[m.rk]);return t&&n&&items(s).length?r25(t.kg*(1+n/30)):null}
+function e1rm(l,w){const m=liftMap().find(q=>q.lift===l);if(!m)return null;const s=dateOf(w,m.dow-1),t=sets(l,w).find(z=>z.top),n=num(peek(s)[m.rk]);return t&&n&&items(s).length?r25((num(peek(s)[m.rk.replace("reps","lbs")])||t.kg)*(1+n/30)):null}
 
 /* ---- reporte ---- */
 let DL=null;
@@ -689,9 +695,11 @@ function txtRep(w){
     const am=[a.peso?`peso ${a.peso} kg`:"",a.sueno?`sueño ${a.sueno} h`:"",a.energia?`energía ${a.energia}/5`:""].filter(Boolean).join(", ");
     if(am)L.push("Al despertar: "+am);if(a.nota)L.push("Nota: "+a.nota);
     if(pw)activas(x).forEach(k=>{const z=pw.sesiones[k];if(!z)return;L.push(`${z.nombre}: ${z.bloques.filter(b=>x.t[k+":"+b.id]).length}/${z.bloques.length} partes`);lineas(x,k,z).forEach(l=>L.push("- "+l))});
+    if(!ONLINE&&IT.length){L.push("Hecho: "+(IT.filter(i=>x.t[i.id]).map(i=>i.n).join(", ")||"nada marcado"));const f=IT.filter(i=>!x.t[i.id]).map(i=>i.n);if(f.length)L.push("Sin marcar: "+f.join(", "));
+      IT.filter(i=>i.main).forEach(i=>{const tp=sets(i.main,w).find(z=>z.top),k=i.rk.replace("reps","lbs");if(tp)L.push(`- ${LIFT[i.main][0]}, última serie: ${x[k]?x[k]+" lb":fk(tp.kg)+" lb indicadas"} × ${x[i.rk]||"sin anotar"} repeticiones`)})}
     L.push(`Proteína ${Math.round(ptotG(x))} de ${metaG(s)} g · Movimiento ${Math.round(p.eq).toLocaleString("es-CL")} pasos`);
     if((x.fx||[]).length)L.push("Otros alimentos: "+x.fx.map(o=>o.n).join(", "));
-    if(x.cw)L.push("Sesión: "+x.cw);if(x.nota)L.push("Conclusión: "+x.nota)};
+    if(x.cw)L.push((ONLINE?"Sesión: ":"WOD: ")+x.cw);if(x.cf)L.push("Fuerza: "+x.cf);if(x.nota)L.push("Conclusión: "+x.nota)};
   diasW(w).filter(s=>s<=TODAY&&s>=DESDE).forEach(dia);
   return L.join("\n")}
 async function copiar(T,pre){try{await navigator.clipboard.writeText(T);return true}catch(e){const s=getSelection(),o=document.createRange();o.selectNodeContents(pre);s.removeAllRanges();s.addRange(o);try{return document.execCommand("copy")}catch(_){return false}}}
@@ -736,7 +744,7 @@ async function repWeb(w){const g=$("gen"),m=$("genm");g.disabled=true;g.textCont
 function renderPase(){const c=$("pPase");if(!c)return;
   if(!WEB&&CFG.nueva){c.hidden=false;c.innerHTML=`<div class="ch"><h3>Tu app se cambió de dirección</h3></div><button class="btn y" id="cpd">1. Copiar mis datos</button><a class="btn o" target="_blank" rel="noopener" href="${esc(CFG.nueva)}">2. Abrir mi app nueva</a><p class="hint" style="margin-top:10px">En la app nueva, entra a Mi semana y toca Traer mis datos.</p><pre id="pdd" style="max-height:60px;overflow:auto"></pre>`;
     const dat=()=>$("pdd").textContent=JSON.stringify({otb:CFG.id,d:S.d});dat();$("cpd").onclick=async()=>{const T=dat();toast(await copiar(T,$("pdd"))?"Datos copiados":"Quedó seleccionado: mantén apretado y copia")}}
-  if(WEB&&!S.pase){c.hidden=false;c.innerHTML=`<div class="ch"><h3>Traer mis datos<small>Pega aquí lo que copiaste en tu app anterior.</small></h3></div><textarea id="ptx" aria-label="Datos de tu app anterior"></textarea><button class="btn o" id="ptr">Traer mis datos</button>`;
+  if(WEB&&CFG.pase&&!S.pase){c.hidden=false;c.innerHTML=`<div class="ch"><h3>Traer mis datos<small>Pega aquí lo que copiaste en tu app anterior.</small></h3></div><textarea id="ptx" aria-label="Datos de tu app anterior"></textarea><button class="btn o" id="ptr">Traer mis datos</button>`;
     $("ptr").onclick=()=>{let j;try{j=JSON.parse($("ptx").value.trim())}catch(e){}if(!j||j.otb!==CFG.id||!j.d||typeof j.d!=="object"){toast("Eso no son tus datos: cópialos de nuevo");return}
       let n=0;for(const k in j.d)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.d[k]&&typeof j.d[k]==="object"&&!(S.d[k]&&activas(S.d[k]).length)){const v=j.d[k];if(!v.t||typeof v.t!=="object")v.t={};S.d[k]=v;n++}
       if(n){S.pase=1;c.hidden=true}save();all();toast(n?"Listo, tus datos están aquí":"No había datos nuevos")}}}
@@ -774,7 +782,7 @@ async function makePdf(w){
   if(ONLINE)y=onlinePdf(doc,w,y,C,col,M,W);
   else liftMap().forEach(m=>{const l=m.lift,x=peek(dateOf(w,m.dow-1)),tp=sets(l,w).find(z=>z.top),e=e1rm(l,w);y+=7;
     doc.setFont("helvetica","bold");doc.text(LIFT[l][0],M,y);doc.setFont("helvetica","normal");
-    doc.text(tp?`${fk(tp.kg)} lb × ${x[m.rk]||"–"} reps`+(e?`  ·  RM estimado ${fk(e)} lb (partida ${CFG.rm[l]?fk(CFG.rm[l]):"–"} lb)`:""):(CFG.rm[l]?"semana de descarga":"RM por cargar"),60,y)});
+    doc.text(tp?`${x[m.rk.replace("reps","lbs")]||fk(tp.kg)} lb × ${x[m.rk]||"–"} reps`+(e?`  ·  RM estimado ${fk(e)} lb (partida ${CFG.rm[l]?fk(CFG.rm[l]):"–"} lb)`:""):(CFG.rm[l]?"semana de descarga":"RM por cargar"),60,y)});
   const need=h=>{if(y+h>272){doc.addPage();y=20}};
   const para=(lab,txt)=>{const L=doc.splitTextToSize(txt.trim(),W-2*M-4);need(11);doc.setFont("helvetica","bold");col(C.vi);doc.setFontSize(9);doc.text(lab,M+2,y);y+=5;
     doc.setFont("helvetica","normal");col(C.bk);doc.setFontSize(10);L.forEach(l=>{need(5);doc.text(l,M+2,y);y+=5});y+=2};
@@ -817,7 +825,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rest]");if
   const t=()=>{const l=end-Date.now();if(l<=0){restStop();beep(990,.4);setTimeout(()=>beep(990,.4),350);toast("¡A la siguiente!");return}b.textContent="⏱ "+mmss(l)+" · tocar para parar"};t();RS.iv=setInterval(t,250)},true);
 all();renderPase();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ds(new Date(Date.now()-4*36e5))!==TODAY)location.reload()});
-if(ONLINE)fetch("programa.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.semanas){PROG=j;all()}}).catch(()=>{});
+if(ONLINE)(CFG.cifrado?abre("programa.json").then(b=>JSON.parse(new TextDecoder().decode(b))):fetch("programa.json",{cache:"no-store"}).then(r=>r.ok?r.json():null)).then(j=>{if(j&&j.semanas){PROG=j;all()}}).catch(()=>{});
 (async()=>{try{if(window.claude&&typeof window.claude.use==="function")DL=await window.claude.use("downloads")}catch(e){}if(DL){const b=$("wpdf");if(b)b.textContent="Descargar tu semana en PDF"}})();
 (async()=>{
   if(CFG.soloCelular||!window.claude||typeof window.claude.use!=="function")return;

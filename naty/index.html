@@ -304,6 +304,12 @@ pre{white-space:pre-wrap;font:13px/1.45 Poppins,sans-serif;color:var(--mut);back
 #cMov .mvr input{padding:0 2px}@media(max-width:345px){#cMov .mvr{grid-template-columns:minmax(0,1fr) 62px 100px}}
 #otroF+div{margin-top:8px}#otroF+div .fl:first-child{border-top:0}
 .cerrada{text-align:center;padding:28px 18px;margin-top:24px}.cerrada img{height:52px;width:auto;margin:0 auto 18px;display:block}.cerrada h1{font-size:30px;margin:0 0 10px}.cerrada p{margin:0;font-size:16px;line-height:1.45}.cerrada b{color:var(--ye)}
+/* reloj del estiramiento: ícono y tiempo centrados en su cuadro */
+#cEst .esr{grid-template-columns:minmax(0,1fr) 32px 78px 32px;gap:4px}#cEst .esk{font-size:13px;gap:6px;padding:4px 6px}#cEst .esk i{width:17px;height:17px}
+#cEst .esc,#cEst .esx{display:flex;align-items:center;justify-content:center;padding:0;line-height:1}#cEst .esc{gap:5px;font-size:15px!important}
+#cEst .esc svg{flex:none;width:11px;height:11px;fill:currentColor;stroke:none}#cEst .esc.ok svg{fill:none;stroke:currentColor;stroke-width:4}#cEst .esx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:380px){#cEst .esr{grid-template-columns:minmax(0,1fr) 27px 70px 27px;gap:3px}#cEst .esk{gap:5px!important;padding:4px!important;font-size:12.5px!important}#cEst .esk i{width:16px;height:16px}#cEst .esc{gap:4px;font-size:14px!important}}
+@media(max-width:345px){#cEst .esr{grid-template-columns:minmax(0,1fr) 25px 62px 25px}#cEst .esk{font-size:12px!important}#cEst .esc{gap:3px;font-size:13px!important}}
 /* reporte: lo más importante del domingo */
 #pRep{border:2px solid var(--ok);background:linear-gradient(180deg,rgba(43,212,138,.12),var(--card) 60%)}#pRep .ok1{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);vertical-align:-5px;margin-right:8px}#pRep .ok1 svg{width:16px;height:16px;fill:none;stroke:#0b2a1c;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -638,7 +644,7 @@ function renderDay(){
           <h5 class="stl ef">Series efectivas</h5><div class="efs">${st.map((z,j)=>`<div class="efr${z.top?" top":""}"><span>Serie ${j+1}</span><b>${fk(z.kg)} lb × ${z.top&&!CFG.sinMax?TOPE[z.r][0]:z.r}</b></div>`).join("")}</div>${t&&!CFG.sinMax?`<div class="tope"><b>${TOPE[t.r][1]}</b><span>${TOPE[t.r][2]}</span></div>`:""}${t&&CFG.sinMax?`<p class="hint">Última serie: solo ${t.r}, sin buscar el máximo.</p>`:""}`+
         (t?`<div class="f ult"><label>¿Cómo te fue en la última serie?</label><div class="m2"><div><label for="${i.rk.replace("reps","lbs")}">Peso (lb)</label><input id="${i.rk.replace("reps","lbs")}" class="rp" data-rk="${i.rk.replace("reps","lbs")}" inputmode="numeric" placeholder="${fk(t.kg)}" autocomplete="off"></div><div><label for="${i.rk}">Repeticiones</label><input id="${i.rk}" class="rp" data-rk="${i.rk}" inputmode="numeric" placeholder="${t.r}" autocomplete="off"></div></div></div>`:`<p class="hint">Semana de descarga: todo cómodo, sin buscar el máximo.</p>`);}
       if(i.acc)ex=i.acc.map(q=>`<div class="acc"><div><b>${esc(q.t)}</b>${q.v?`<a class="esv" href="${vurl(q.v)}" target="_blank" rel="noopener" aria-label="Video de ${esc(q.t)}">${play}</a>`:""}</div>${q.d.map(l=>`<p>${esc(l)}</p>`).join("")}${q.lb?`<div class="accp"><label for="alb">Peso de la barra (lb)${albAnt(s)?`<small>La vez pasada: ${albAnt(s)} lb</small>`:""}</label><input id="alb" class="rp" data-rk="alb" inputmode="numeric" placeholder="0" autocomplete="off"></div>`:""}${q.min?`<div class="accp"><label for="acm">¿Cuántos minutos hiciste?<small id="acmh"></small></label><div class="de"><input id="acm" class="rp" data-rk="acm" inputmode="numeric" placeholder="0" autocomplete="off"><span>de ${q.min}</span></div></div>`:""}</div>`).join("");
-      const cm=i.id==="box"?["cw","¿Cómo estuvo el entrenamiento?","Escribe aquí"]:i.id==="acc"?["ca","¿Cómo sentiste los accesorios?","Escribe aquí"]:i.lastF?["cf","¿Cómo se sintió la fuerza?","Escribe aquí"]:null;
+      const cm=i.id==="box"?["cw","¿Cómo estuvo el entrenamiento?","Escribe aquí"]:i.id==="acc"?["ca","¿Cómo se sintió el trabajo accesorio?","Escribe aquí"]:i.lastF?["cf","¿Cómo se sintió la fuerza?","Escribe aquí"]:null;
       if(cm)ex+=`<div class="f"><label for="${cm[0]}">${cm[1]}</label><textarea id="${cm[0]}" data-c="${cm[0]}" placeholder="${cm[2]}"></textarea></div>`;
       return `<div class="it"><div><b>${ICO[i.main?"fuerza":i.id]||"💪"} ${esc(i.n)}</b><small>${esc(i.d)}</small>${i.v?`<a href="${vurl(i.n)}" target="_blank" rel="noopener">▶ Ver video</a>`:""}${ex}</div><button class="tick" data-t="${i.id}" aria-pressed="${!!x.t[i.id]}" aria-label="Marcar ${esc(i.n)}">${chk}</button></div>`}).join("");
     $("cTrain").querySelectorAll(".rp").forEach(r=>{const k=r.dataset.rk,l=r.dataset.l;r.value=x[k]||"";const e1=()=>{if(k!=="acm")return;const d=D(s),i=L.find(minA),m=minA(i);d.t.acc=(num(d.acm)||0)>=m;save();marcaAc(L,d);acmTxt(d);renderMov();renderTop();renderBan()};
@@ -655,7 +661,7 @@ function renderAm(){
   const s=S.sel,x=peek(s),a=x.am||{};
   $("cAm").innerHTML=`<h3 style="margin:0;font-size:17px;color:var(--ye)">⏰ Al despertar</h3>
    <div class="amr"><div><label for="am_peso">Peso (kg)</label><input id="am_peso" inputmode="decimal" placeholder="64,5" autocomplete="off"></div><div><label for="am_sueno">Sueño (h)</label><input id="am_sueno" inputmode="decimal" placeholder="7" autocomplete="off"></div><div><label for="am_energia">Energía (1-5)</label><input id="am_energia" inputmode="numeric" placeholder="4" autocomplete="off"></div></div>
-   <textarea id="am_nota" class="tsm" rows="1" aria-label="Algo importante al despertar" placeholder="Algo importante"></textarea>`;
+   <textarea id="am_nota" class="tsm" rows="1" aria-label="¿Cómo te sientes hoy?" placeholder="¿Cómo te sientes hoy?"></textarea>`;
   const K3=["peso","sueno","energia","nota"],val=k=>$("am_"+k).value.trim();
   K3.forEach(k=>{const v=a[k];$("am_"+k).value=v!=null?String(v):""});
   K3.forEach(k=>$("am_"+k).addEventListener("input",()=>{const e=$("am_"+k);if(k==="energia")e.value=e.value.replace(/[^1-5]/g,"").slice(-1);else if(k!=="nota")e.value=e.value.replace(/[^\d.,]/g,"").slice(0,5);
@@ -678,9 +684,10 @@ const fullS=(s,i)=>estDe(s)[i][1]*60,doneS=(s,i)=>{const x=peek(s);return x.et?M
 const largo=q=>{q=Math.round(q);const m=Math.floor(q/60),r=q%60;return [m?m+" min":"",r||!m?r+" s":""].filter(Boolean).join(" ")};
 function ecPut(s,i,q){const d=D(s);if(!d.et){d.et={};(d.eb||[]).forEach(k=>d.et[k]=fullS(s,k));delete d.eb;delete d.es}if(q)d.et[i]=q;else delete d.et[i]}
 const ecOn=(s,i)=>EC.run&&EC.k===s+":"+i;
-const ecTxt=(s,i)=>{const f=fullS(s,i)-doneS(s,i);return f<=0?"✓ "+mmss(fullS(s,i)*1e3):(ecOn(s,i)?"⏸ ":"▶ ")+mmss(f*1e3)};
+const icPl='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>',icPa='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',icRe='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.900M4 3.500v4.500h4.500"/></svg>';
+const ecTxt=(s,i)=>{const f=fullS(s,i)-doneS(s,i);return (f<=0?chk:ecOn(s,i)?icPa:icPl)+`<span>${mmss((f<=0?fullS(s,i):f)*1e3)}</span>`};
 async function ecLuz(on){try{if(on){if(!EC.wl&&navigator.wakeLock){const l=await navigator.wakeLock.request("screen");if(EC.run)EC.wl=l;else l.release()}}else if(EC.wl){const l=EC.wl;EC.wl=null;l.release()}}catch(e){}} // pantalla encendida mientras corre
-function ecPinta(){const s=S.sel;if(s<ES0)return;document.querySelectorAll("#cEst .esr").forEach((r,i)=>{const b=r.querySelector(".esc"),q=doneS(s,i),f=fullS(s,i);b.textContent=ecTxt(s,i);b.classList.toggle("p",ecOn(s,i));b.classList.toggle("ok",q>=f);
+function ecPinta(){const s=S.sel;if(s<ES0)return;document.querySelectorAll("#cEst .esr").forEach((r,i)=>{const b=r.querySelector(".esc"),q=doneS(s,i),f=fullS(s,i);{const h=ecTxt(s,i);if(b._h!==h){b._h=h;b.innerHTML=h}};b.classList.toggle("p",ecOn(s,i));b.classList.toggle("ok",q>=f);
     r.querySelector(".esk").setAttribute("aria-pressed",q>=f);r.querySelector(".esx").disabled=!q});
   const h=$("esh");if(!h)return;const m=Math.round(minEs(peek(s))*60),M=metaE(s)*60;h.className="msg"+(m>=M?" ok":"");h.innerHTML=!m?"":`<b>${largo(m)} · ${m>=M?100:Math.min(99,Math.round(m/M*100))}%</b>`+(m>=M?" 💪":` · faltan ${largo(M-m)}`)}
 function ecFin(){save();ecPinta();renderTop();renderBan()}
@@ -695,7 +702,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&EC.run){E
 function renderEst(){
   const s=S.sel;$("cEst").hidden=s<ES0;$("cEst").className="card clave";
   $("cEst").innerHTML=`<h3>🧘 Estiramiento</h3><p class="meta">Meta: <b>${metaE(s)} min</b>, ideal antes de dormir</p>
-   <div class="ests">${estDe(s).map((q,i)=>`<div class="esr"><button class="esk" data-es="${i}"><i>${chk}</i><span>${esc(q[0])}</span></button><a class="esv" href="${vurl(q[3])}" target="_blank" rel="noopener" aria-label="Video de ${esc(q[0])}">${play}</a><button class="esc" data-ec="${i}" aria-label="Reloj de ${esc(q[0])}"></button><button class="esx" data-ex="${i}" aria-label="Reiniciar ${esc(q[0])}">↺</button></div>`).join("")}</div><p class="msg" id="esh"></p>`;
+   <div class="ests">${estDe(s).map((q,i)=>`<div class="esr"><button class="esk" data-es="${i}"><i>${chk}</i><span>${esc(q[0])}</span></button><a class="esv" href="${vurl(q[3])}" target="_blank" rel="noopener" aria-label="Video de ${esc(q[0])}">${play}</a><button class="esc" data-ec="${i}" aria-label="Reloj de ${esc(q[0])}"></button><button class="esx" data-ex="${i}" aria-label="Reiniciar ${esc(q[0])}">${icRe}</button></div>`).join("")}</div><p class="msg" id="esh"></p>`;
   $("cEst").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset;
     if(t.ec!=null)ecGo(s,+t.ec);else if(t.ex!=null)ecPon(s,+t.ex,0);else if(t.es!=null)ecPon(s,+t.es,doneS(s,+t.es)>=fullS(s,+t.es)?0:fullS(s,+t.es))};
   ecPinta();
@@ -790,7 +797,7 @@ function txtRep(w){
   if(pw){L.push("","SESIONES");pw.sesiones.forEach((z,k)=>L.push(`${z.nombre}: ${P(sesFrac(w,k))}`))}
   const dia=s=>{const x=peek(s),a=x.am||{},p=pct(s),IT=items(s);L.push("",`${DOW[dowOf(s)-1]} ${dlabel(s)} · ${P(p.tot)}`);
     const am=[a.peso?`peso ${a.peso} kg`:"",a.sueno?`sueño ${a.sueno} h`:"",a.energia?`energía ${a.energia}/5`:""].filter(Boolean).join(", ");
-    if(am)L.push("Al despertar: "+am);if(a.nota)L.push("Nota: "+a.nota);
+    if(am)L.push("Al despertar: "+am);if(a.nota)L.push("Cómo se siente hoy: "+a.nota);
     if(pw)activas(x).forEach(k=>{const z=pw.sesiones[k];if(!z)return;L.push(`${z.nombre}: ${z.bloques.filter(b=>x.t[k+":"+b.id]).length}/${z.bloques.length} partes`);lineas(x,k,z).forEach(l=>L.push("- "+l))});
     if(!ONLINE&&IT.length){L.push("Hecho: "+(IT.filter(i=>x.t[i.id]).map(i=>i.n).join(", ")||"nada marcado"));const f=IT.filter(i=>!x.t[i.id]).map(i=>i.n);if(f.length)L.push("Sin marcar: "+f.join(", "));
       IT.filter(i=>i.main).forEach(i=>{const tp=sets(i.main,w).find(z=>z.top),k=i.rk.replace("reps","lbs");if(tp)L.push(`- ${LIFT[i.main][0]}, última serie: ${x[k]?x[k]+" lb":fk(tp.kg)+" lb indicadas"} × ${x[i.rk]||"sin anotar"} repeticiones`)});if(IT.some(i=>(i.acc||[]).some(q=>q.lb)))L.push(`- Accesorios, barra: ${x.alb?x.alb+" lb":"peso sin anotar"}`);{const mi=minA(IT.find(i=>i.id==="acc")||{});if(mi)L.push(`- Accesorios, remo o bici: ${x.acm?x.acm+" de "+mi+" min":"minutos sin anotar"}`)}}
